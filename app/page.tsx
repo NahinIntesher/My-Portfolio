@@ -1,101 +1,57 @@
-import { getContent } from "@/lib/content-store";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  ArrowDown,
-  Github,
-  Linkedin,
-  Mail,
-  MapPin,
-} from "lucide-react";
-import Reveal from "@/components/Reveal";
-import ResearchLens from "@/components/ResearchLens";
+import { ArrowUpRight, BookOpen, FileText } from "lucide-react";
+import { getContent } from "@/lib/content-store";
 
 export default async function HomePage() {
-  const { heroBio, profile, researchInterests } = await getContent();
+  const { profile, heroBio, researchInterests, researchDetails, teaching, education } = await getContent();
+  const selected = researchDetails.slice(0, 3);
+  const university = education.find(entry => /^(b\.sc\.|bachelor)/i.test(entry.degree))?.school;
+
   return (
-    <>
-      <section className="studio-hero container" aria-label="Introduction">
-        <div className="hero-composition">
-          <div className="hero-manifesto">
-            <h1 className="studio-name">
-              {profile.name}
-              <span className="name-period">.</span>
-            </h1>
-            <span className="hero-role">
-              {profile.role}
-            </span>
-
-            <h2 className="hero-interest">{researchInterests.join(", ")}</h2>
-            <p>{heroBio}</p>
-            <div className="hero-actions">
-              <Link href="/research" className="btn btn-solid">
-                Explore research <ArrowUpRight size={17} />
-              </Link>
-              <a
-                href={profile.cv}
-                className="btn btn-ghost"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                View CV
-              </a>
-            </div>
-            <div className="hero-socials">
-              <span>FIND ME ONLINE</span>
-              <div>
-                <a
-                  href={profile.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub"
-                >
-                  <Github size={17} />
-                </a>
-                <a
-                  href={profile.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn"
-                >
-                  <Linkedin size={17} />
-                </a>
-                <a href={`mailto:${profile.email}`} aria-label="Email">
-                  <Mail size={17} />
-                </a>
-              </div>
-            </div>
+    <div className="container academic-home monograph-home">
+      <section className="academic-hero" aria-labelledby="academic-name">
+        <div className="academic-intro">
+          {university && <p className="academic-label">{university}</p>}
+          <h1 id="academic-name">{profile.name}</h1>
+          <p className="academic-role">{profile.role}</p>
+          <p className="academic-bio">{heroBio}</p>
+          <div className="academic-actions">
+            <Link href="/research" className="btn btn-solid"><BookOpen size={18} aria-hidden /> Explore research</Link>
+            <Link href={profile.cv} className="btn btn-ghost"><FileText size={17} aria-hidden /> View CV</Link>
           </div>
-          {profile.image && <figure className="studio-portrait">
-            <img
-              src={profile.image}
-              alt={profile.name}
-              width={400}
-              height={600}
-              fetchPriority="high"
-            />
-
-          </figure>}
         </div>
-      </section>
-      <section className="lens-section" id="work">
-        <div className="container">
-          <Reveal>
-            <div className="section-intro">
-              <div>
-                <p className="eyebrow">01 / CONNECTING PERSPECTIVES</p>
-                <h2>
-                  At the intersection
-                  <br />
-                  of <em>people & technology.</em>
-                </h2>
-              </div>
-            </div>
-            <ResearchLens />
-          </Reveal>
-        </div>
+        {profile.image && <figure className="academic-portrait">
+          <img src={profile.image} alt={profile.name} width={320} height={320} fetchPriority="high" />
+          <figcaption>{profile.location}</figcaption>
+        </figure>}
       </section>
 
-    </>
+      <div className="monograph-home-content">
+        <div>
+          {!!selected.length && <section className="monograph-home-section" aria-labelledby="home-research">
+            <div className="monograph-section-head"><h2 id="home-research">Selected research</h2><Link href="/research">All research <ArrowUpRight size={15} aria-hidden /></Link></div>
+            {selected.map(study => <article className="monograph-entry" key={study.slug}>
+              <div className="monograph-entry-meta"><span>{study.areas[0]}</span></div>
+              <h3><Link href={`/research/${study.slug}`}>{study.title} <ArrowUpRight size={16} aria-hidden /></Link></h3>
+              <p>{study.short}</p>
+            </article>)}
+          </section>}
+          {!!teaching.length && <section className="monograph-home-section" aria-labelledby="home-teaching">
+            <div className="monograph-section-head"><h2 id="home-teaching">Teaching experience</h2><Link href="/teaching">All teaching <ArrowUpRight size={15} aria-hidden /></Link></div>
+            {teaching.slice(0, 2).map(entry => <article className="monograph-entry" key={entry.role + entry.org}>
+              <div className="monograph-entry-meta"><span>{entry.org}</span><span>{entry.period}</span></div>
+              <h3>{entry.role}</h3>
+              <p>{entry.desc}</p>
+            </article>)}
+          </section>}
+        </div>
+
+        {!!researchInterests.length && <aside className="monograph-interests" aria-labelledby="home-interests">
+          <h2 id="home-interests">Research interests</h2>
+          <ul>{researchInterests.map(interest => <li key={interest}>{interest}</li>)}</ul>
+          <Link href="/research/document">Research PDF <ArrowUpRight size={15} aria-hidden /></Link>
+        </aside>}
+      </div>
+    </div>
   );
 }

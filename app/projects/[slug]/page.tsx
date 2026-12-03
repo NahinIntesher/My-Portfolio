@@ -26,7 +26,7 @@ export default async function ProjectDetail({
   if (!p) notFound();
   return (
     <section className="section">
-      <div className="container detail-shell">
+      <div className="container detail-shell academic-detail">
         <Link href="/projects" className="back-link">
           <ArrowLeft size={17} /> All projects
         </Link>
@@ -36,6 +36,7 @@ export default async function ProjectDetail({
           </p>
           <h1>{p.name}</h1>
         </header>
+        {p.cover && <figure className="academic-project-cover"><img src={p.cover} width={1000} height={600} alt={`${p.name} interface`} /></figure>}
         <Pipeline
           image={p.pipelineImage}
           caption={p.pipelineCaption}

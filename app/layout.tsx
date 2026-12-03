@@ -9,7 +9,6 @@ import localFont from "next/font/local";
 import Header from "@/components/Header";
 
 import Footer from "@/components/Footer";
-import LiveBackground from "@/components/LiveBackground";
 
 import "./globals.css";
 
@@ -21,6 +20,8 @@ import "./production.css";
 import "./observatory.css";
 import "./neutral-theme.css";
 import "./typography.css";
+import "./academic.css";
+import "./monograph.css";
 import "./admin-studio.css";
 
 
@@ -57,9 +58,9 @@ export const viewport: Viewport = {
 
   themeColor: [
 
-    { media: "(prefers-color-scheme: light)", color: "#F3F1E9" },
+    { media: "(prefers-color-scheme: light)", color: "#EBE8E0" },
 
-    { media: "(prefers-color-scheme: dark)", color: "#101112" },
+    { media: "(prefers-color-scheme: dark)", color: "#151615" },
 
   ],
 
@@ -99,7 +100,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
         <ContentProvider content={content}>
 
-        <LiveBackground />
         <Header />
 
         <main id="main">{children}</main>

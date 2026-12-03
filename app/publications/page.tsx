@@ -18,7 +18,7 @@ export default async function PublicationsPage() {
       <div className="container">
         <PageHead
           no="03"
-          title="Publications & Research Output"
+          title="Publications"
           tag="Output & Status"
         />
         <Reveal>
@@ -26,12 +26,6 @@ export default async function PublicationsPage() {
             {publications.map((p) => (
               <PublicationCard key={p.id} pub={p} />
             ))}
-          </div>
-          <div className="pub-foot">
-            <p className="fineprint">
-              Full publication record and supporting documents are available in
-              my CV.
-            </p>
           </div>
         </Reveal>
       </div>

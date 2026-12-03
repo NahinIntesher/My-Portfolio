@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import Link from 'next/link';
 
@@ -40,36 +40,119 @@ const sectionIcons:Record<string,LucideIcon>={overview:LayoutDashboard,profile:U
 
 const sectionTitle=(key:string)=>key==='overview'?'Overview':key==='media'?'Media library':key==='advanced'?'Backup & import':titles[key]||label(key);
 
-const descriptions:Record<string,string>={overview:'Your portfolio at a glance.',profile:'Manage your personal details and contact links.',heroBio:'Edit the introduction on your homepage.',projectDetails:'Manage project details, covers and links.',researchDetails:'Manage your research and working pipelines.',media:'Upload and manage images and documents.',advanced:'Export a backup or import content into your draft.'};
+const descriptions:Record<string,string>={overview:'Your portfolio at a glance.',profile:'Manage your personal details and contact links.',heroBio:'Edit the introduction on your homepage.',projectDetails:'Manage project details, covers and links.',researchDetails:'Edit research summaries, methods, findings and limitations.',media:'Upload and manage images and documents.',advanced:'Export a backup or import content into your draft.'};
 
-const fieldLabels:Record<string,string>={cv:'CV page',cvFile:'CV document',github:'GitHub',linkedin:'LinkedIn',githubLink:'GitHub repository',phoneHref:'Phone link',pipelineImage:'Working pipeline image',pipelineCaption:'Pipeline caption',heroBio:'Introduction',researchDetails:'Research',projectDetails:'Projects',competitiveProgramming:'Programming profiles',demo:'Live demo',technologies:'Technologies'};
+const fieldLabels:Record<string,string>={cv:'CV page',cvFile:'CV document',github:'GitHub',linkedin:'LinkedIn',githubLink:'GitHub repository',phoneHref:'Phone link',pipelineImage:'Working pipeline image',pipelineCaption:'Pipeline caption',limits:'Limitations',heroBio:'Introduction',researchDetails:'Research',projectDetails:'Projects',competitiveProgramming:'Programming profiles',demo:'Live demo',technologies:'Technologies'};
 const label=(s:string)=>fieldLabels[s]||s.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
 
 function blank(value:Value):Value{return typeof value==='string'?'':Array.isArray(value)?[]:Object.fromEntries(Object.entries(value).map(([k,v])=>[k,blank(v)]));}
 
 const mediaField=(name:string)=>/^(image|cover|pipelineImage|cvFile)$/.test(name);
 
+type FieldProps = {
+  name: string;
+  value: Value;
+  template?: Value;
+  onChange: (value: Value) => void;
+  notify: (message: string) => void;
+  library: Media[];
+  path: string;
+};
 
+function ArrayField({ name, value, template, onChange, notify, library, path }: FieldProps & { value: Value[] }) {
+  const [itemIds, setItemIds] = useState(() => value.map((_, index) => index));
+  const nextId = useRef(value.length);
+  const pendingFocus = useRef<HTMLElement | null>(null);
+  const example = (Array.isArray(template) ? template[0] : undefined) ?? value[0] ?? (name === 'gallery' ? { image: '', caption: '' } : '');
 
-function Field({name,value,template,onChange,notify,library,path}:{name:string;value:Value;template?:Value;onChange:(v:Value)=>void;notify:(s:string)=>void;library:Media[];path:string}){
+  useLayoutEffect(() => {
+    pendingFocus.current?.focus();
+    pendingFocus.current = null;
+  }, [itemIds]);
+
+  function move(from: number, direction: -1 | 1, button: HTMLButtonElement) {
+    const to = from + direction;
+    if (to < 0 || to >= value.length) return;
+
+    const nextValues = [...value];
+    const nextIds = [...itemIds];
+    [nextValues[from], nextValues[to]] = [nextValues[to], nextValues[from]];
+    [nextIds[from], nextIds[to]] = [nextIds[to], nextIds[from]];
+
+    const canContinue = to + direction >= 0 && to + direction < value.length;
+    pendingFocus.current = canContinue ? button : button.closest('details')?.querySelector('summary') ?? null;
+    setItemIds(nextIds);
+    onChange(nextValues);
+  }
+
+  function addItem() {
+    const id = nextId.current++;
+    setItemIds([...itemIds, id]);
+    onChange([...value, blank(example)]);
+  }
+
+  function removeItem(index: number) {
+    if (!confirm(`Remove item ${index + 1}? This is published only when you save.`)) return;
+    setItemIds(itemIds.filter((_, itemIndex) => itemIndex !== index));
+    onChange(value.filter((_, itemIndex) => itemIndex !== index));
+  }
+
+  return (
+    <section className="admin-array">
+      <div className="admin-array-heading">
+        <h3>{label(name)} <span>{value.length}</span></h3>
+        <button type="button" className="admin-secondary" onClick={addItem}><Plus size={15}/> Add item</button>
+      </div>
+      {!value.length && <p className="admin-empty">No items yet.</p>}
+      {value.map((item, index) => {
+        const id = itemIds[index];
+        const fallbackTitle = `Item ${index + 1}`;
+        const isText = typeof item === 'string';
+        const title = isText ? `${label(name)} ${index + 1}` : Array.isArray(item) ? fallbackTitle :
+          String(item.name || item.title || item.degree || item.role || item.label || item.category || item.platform || fallbackTitle);
+        return (
+          <details className="admin-entry" key={id} open={isText || undefined}>
+            <summary>{title}</summary>
+            <div className="admin-entry-tools">
+              <button type="button" disabled={index === 0} aria-label={`Move ${title} up`} onClick={event => move(index, -1, event.currentTarget)}><ChevronUp size={17}/></button>
+              <button type="button" disabled={index === value.length - 1} aria-label={`Move ${title} down`} onClick={event => move(index, 1, event.currentTarget)}><ChevronDown size={17}/></button>
+              <button type="button" className="admin-danger" onClick={() => removeItem(index)}><Trash2 size={15}/> Remove</button>
+            </div>
+            <Field
+              name={isText ? 'Text' : 'Details'}
+              value={item}
+              template={example}
+              path={`${path}-${id}`}
+              notify={notify}
+              library={library}
+              onChange={next => onChange(value.map((old, itemIndex) => itemIndex === index ? next : old))}
+            />
+          </details>
+        );
+      })}
+    </section>
+  );
+}
+
+function Field({name,value,template,onChange,notify,library,path}: FieldProps){
 
   const [uploading,setUploading]=useState(false);
+  const applyUpload = useRef<typeof onChange | null>(null);
+
+  useLayoutEffect(() => {
+    applyUpload.current = onChange;
+    return () => { applyUpload.current = null; };
+  }, [onChange]);
 
   const inputId='field-'+path.replace(/[^a-z0-9-]/gi,'-');
 
-  async function upload(file:File){setUploading(true);try{const f=new FormData();f.set('file',file);const r=await fetch('/api/admin/media',{method:'POST',body:f});const b=await r.json();if(!r.ok)throw new Error(b.error);onChange(b.url);notify('Uploaded. Save changes to publish this file.');}catch(e){notify((e as Error).message);}finally{setUploading(false);}}
+  async function upload(file:File){setUploading(true);try{const f=new FormData();f.set('file',file);const r=await fetch('/api/admin/media',{method:'POST',body:f});const b=await r.json();if(!r.ok)throw new Error(b.error);const apply=applyUpload.current;apply?.(b.url);notify(apply?'Uploaded. Save changes to publish this file.':'Uploaded to the media library.');}catch(e){notify((e as Error).message);}finally{setUploading(false);}}
 
-  if(typeof value==='string')return <div className={'admin-field'+(mediaField(name)?' admin-media-field':'')}><label htmlFor={inputId}>{label(name)}</label>{mediaField(name)&&value&&name!=='cvFile'&&<img className="admin-image-preview" src={value} alt={`${label(name)} preview`}/>} {(value.length>110||/^(desc|description|abstract|bibtex|heroBio|detail|goal|short|text)$/.test(name))?<textarea id={inputId} rows={name==='bibtex'?7:4} value={value} onChange={e=>onChange(e.target.value)}/>:<input id={inputId} value={value} onChange={e=>onChange(e.target.value)}/>} {mediaField(name)&&<div className="admin-media-actions"><label className="admin-secondary admin-upload"><Upload size={15}/>{uploading?'Uploading…':'Upload file'}<input type="file" accept={name==='cvFile'?'.pdf':'.png,.jpg,.jpeg,.webp'} disabled={uploading} onChange={e=>{if(e.target.files?.[0])void upload(e.target.files[0]);e.target.value='';}}/></label>{library.length>0&&<select aria-label={`Choose ${label(name)} from library`} value="" onChange={e=>onChange(e.target.value)}><option value="">Choose existing file</option>{library.map(m=><option key={m.url} value={m.url}>{m.name}</option>)}</select>}{value&&<button type="button" className="admin-secondary" onClick={()=>onChange('')}><X size={14}/>Clear</button>}<span>PNG, JPG, WebP or PDF · up to 4 MB</span></div>}</div>;
+  if(typeof value==='string')return <div className={'admin-field'+(mediaField(name)?' admin-media-field':'')}><label htmlFor={inputId}>{label(name)}</label>{mediaField(name)&&value&&name!=='cvFile'&&<img className="admin-image-preview" src={value} alt={`${label(name)} preview`}/>} {(value.length>110||/^(desc|description|abstract|bibtex|heroBio|detail|goal|short|text|findings|limits)$/.test(name))?<textarea id={inputId} rows={name==='bibtex'?7:4} value={value} onChange={e=>onChange(e.target.value)}/>:<input id={inputId} value={value} onChange={e=>onChange(e.target.value)}/>} {mediaField(name)&&<div className="admin-media-actions"><label className="admin-secondary admin-upload"><Upload size={15}/>{uploading?'Uploading…':'Upload file'}<input type="file" accept={name==='cvFile'?'.pdf':'.png,.jpg,.jpeg,.webp'} disabled={uploading} onChange={e=>{if(e.target.files?.[0])void upload(e.target.files[0]);e.target.value='';}}/></label>{library.length>0&&<select aria-label={`Choose ${label(name)} from library`} value="" onChange={e=>onChange(e.target.value)}><option value="">Choose existing file</option>{library.map(m=><option key={m.url} value={m.url}>{m.name}</option>)}</select>}{value&&<button type="button" className="admin-secondary" onClick={()=>onChange('')}><X size={14}/>Clear</button>}<span>PNG, JPG, WebP or PDF · up to 4 MB</span></div>}</div>;
 
-  if(Array.isArray(value)){
+  if (Array.isArray(value)) return <ArrayField {...{ name, value, template, onChange, notify, library, path }} />;
 
-    const example=(template as Value[]|undefined)?.[0]??value[0]??(name==='gallery'?{image:'',caption:''}:'');
-
-    return <section className="admin-array"><div className="admin-array-heading"><h3>{label(name)} <span>{value.length}</span></h3><button type="button" className="admin-secondary" onClick={()=>onChange([...value,blank(example)])}><Plus size={15}/> Add item</button></div>{!value.length&&<p className="admin-empty">No items yet.</p>}{value.map((v,i)=>{const title=typeof v==='string'?`${label(name)} ${i+1}`:Array.isArray(v)?`Item ${i+1}`:String(v.name||v.title||v.degree||v.role||v.label||v.category||v.platform||`Item ${i+1}`);return <details className="admin-entry" key={i} open={typeof v==='string'||undefined}><summary>{title||`Item ${i+1}`}</summary><div className="admin-entry-tools"><button type="button" disabled={!i} aria-label={`Move item ${i+1} up`} onClick={()=>{const a=[...value];[a[i-1],a[i]]=[a[i],a[i-1]];onChange(a);}}><ChevronUp size={17}/></button><button type="button" disabled={i===value.length-1} aria-label={`Move item ${i+1} down`} onClick={()=>{const a=[...value];[a[i+1],a[i]]=[a[i],a[i+1]];onChange(a);}}><ChevronDown size={17}/></button><button type="button" className="admin-danger" onClick={()=>{if(confirm(`Remove item ${i+1}? This is published only when you save.`))onChange(value.filter((_,n)=>n!==i));}}><Trash2 size={15}/> Remove</button></div><Field name={typeof v==='string'?'Text':'Details'} value={v} template={example} path={`${path}-${i}`} notify={notify} library={library} onChange={next=>onChange(value.map((old,n)=>n===i?next:old))}/></details>;})}</section>;
-
-  }
-
-  return <div className="admin-fields">{Object.entries(value).map(([k,v])=><Field key={k} name={k} value={v} template={template&&!Array.isArray(template)&&typeof template==='object'?template[k]:undefined} path={`${path}-${k}`} onChange={next=>onChange({...value,[k]:next})} notify={notify} library={library}/>)}</div>;
+  return <div className="admin-fields">{Object.entries(value).filter(([k])=>!path.startsWith('researchDetails-')||!['pipelineImage','pipelineCaption','gallery'].includes(k)).map(([k,v])=><Field key={k} name={k} value={v} template={template&&!Array.isArray(template)&&typeof template==='object'?template[k]:undefined} path={`${path}-${k}`} onChange={next=>onChange({...value,[k]:next})} notify={notify} library={library}/>)}</div>;
 
 }
 
@@ -147,7 +230,7 @@ export default function AdminEditor({initial}:{initial:{revision:number;content:
 
         <section className="studio-project-list"><div className="studio-card-heading"><h2>Projects</h2><button onClick={()=>navigate('projectDetails')}>Manage all <ArrowUpRight size={15}/></button></div>{content.projectDetails.slice(0,4).map(project=><button className="studio-project-row" key={project.slug} onClick={()=>navigate('projectDetails')}><img src={project.cover} alt=""/><div><strong>{project.name}</strong><span>{project.category}</span></div><span className="studio-project-tags">{project.technologies.slice(0,2).join(' · ')}</span><ArrowUpRight size={17}/></button>)}</section>
 
-      </>:section==='media'?<><div className="studio-media-toolbar"><label className="studio-media-search"><Search size={17}/><input aria-label="Search media" placeholder="Search files" value={mediaQuery} onChange={e=>setMediaQuery(e.target.value)}/></label><select aria-label="Filter file type" value={mediaFilter} onChange={e=>setMediaFilter(e.target.value)}><option value="all">All files</option><option value="images">Images</option><option value="documents">Documents</option></select><button className="admin-primary" disabled={mediaBusy} onClick={()=>libraryUpload.current?.click()}>{mediaBusy?<Loader2 size={16} className="studio-spin"/>:<Upload size={16}/>} Upload files</button><input ref={libraryUpload} hidden type="file" accept=".png,.jpg,.jpeg,.webp,.pdf" onChange={e=>{if(e.target.files?.[0])void uploadToLibrary(e.target.files[0]);e.target.value='';}}/></div><div className="admin-library">{filteredMedia.map(item=><article key={item.url}><a className="studio-file-preview" href={item.url} target="_blank" rel="noopener noreferrer">{item.url.endsWith('.pdf')?<FileText size={42}/>:<img src={item.url} alt={item.name}/>}</a><p title={item.name}>{item.name}</p><small>{Math.ceil(item.size/1024)} KB · {item.url.endsWith('.pdf')?'PDF':'Image'}</small><div><button className="admin-secondary" aria-label={`Copy link for ${item.name}`} onClick={()=>void navigator.clipboard.writeText(item.url).then(()=>setMessage('File link copied.')).catch(()=>setMessage('Open the file to copy its address.'))}><Copy size={15}/>Copy link</button><button className="admin-danger admin-secondary" aria-label={`Delete ${item.name}`} onClick={()=>void removeMedia(item)}><Trash2 size={15}/></button></div></article>)}</div>{!filteredMedia.length&&<div className="studio-empty-state"><span><ImageIcon size={30} strokeWidth={1.4}/></span><h2>{media.length?'No matching files':'Your media library'}</h2><p>{media.length?'Try a different search or file type.':'Upload images and documents for your portfolio.'}</p>{!media.length&&<button className="admin-primary" onClick={()=>libraryUpload.current?.click()}><Plus size={16}/>Upload your first file</button>}</div>}</>:section==='advanced'?<div className="admin-advanced admin-form-panel"><div className="studio-backup-heading"><span className="studio-stat-icon"><Download size={22}/></span><div><h2>Content backup</h2><p>Imports stay in your draft until you save.</p></div></div><div className="admin-advanced-actions"><button className="admin-secondary" onClick={exportDraft}><Download size={16}/> Export draft</button><button className="admin-secondary" onClick={()=>importing.current?.click()}><Upload size={16}/> Import JSON</button><input ref={importing} type="file" accept="application/json,.json" hidden onChange={e=>{if(e.target.files?.[0])void importDraft(e.target.files[0]);e.target.value='';}}/></div><label htmlFor="raw-content">Content JSON</label><textarea id="raw-content" rows={20} value={raw} onChange={e=>setRaw(e.target.value)} spellCheck={false}/><button className="admin-secondary" onClick={()=>{try{const valid=contentSchema.safeParse(JSON.parse(raw));if(!valid.success)throw new Error(valid.error.issues.slice(0,3).map(i=>`${i.path.join('.')}: ${i.message}`).join('\n'));setContent(valid.data as PortfolioContent);setMessage('Draft updated. Review and save to publish.');}catch(e){setMessage((e as Error).message);}}}>Apply to draft</button></div>:<div className="admin-form-panel"><Field name={section} path={section} value={content[section as keyof PortfolioContent] as unknown as Value} template={defaultContent[section as keyof PortfolioContent] as unknown as Value} onChange={value=>setContent(c=>({...c,[section]:value}))} notify={msg=>{setMessage(msg);void loadMedia();}} library={media}/></div>}
+      </>:section==='media'?<><div className="studio-media-toolbar"><label className="studio-media-search"><Search size={17}/><input aria-label="Search media" placeholder="Search files" value={mediaQuery} onChange={e=>setMediaQuery(e.target.value)}/></label><select aria-label="Filter file type" value={mediaFilter} onChange={e=>setMediaFilter(e.target.value)}><option value="all">All files</option><option value="images">Images</option><option value="documents">Documents</option></select><button className="admin-primary" disabled={mediaBusy} onClick={()=>libraryUpload.current?.click()}>{mediaBusy?<Loader2 size={16} className="studio-spin"/>:<Upload size={16}/>} Upload files</button><input ref={libraryUpload} hidden type="file" accept=".png,.jpg,.jpeg,.webp,.pdf" onChange={e=>{if(e.target.files?.[0])void uploadToLibrary(e.target.files[0]);e.target.value='';}}/></div><div className="admin-library">{filteredMedia.map(item=><article key={item.url}><a className="studio-file-preview" href={item.url} target="_blank" rel="noopener noreferrer">{item.url.endsWith('.pdf')?<FileText size={42}/>:<img src={item.url} alt={item.name}/>}</a><p title={item.name}>{item.name}</p><small>{Math.ceil(item.size/1024)} KB · {item.url.endsWith('.pdf')?'PDF':'Image'}</small><div><button className="admin-secondary" aria-label={`Copy link for ${item.name}`} onClick={()=>void navigator.clipboard.writeText(item.url).then(()=>setMessage('File link copied.')).catch(()=>setMessage('Open the file to copy its address.'))}><Copy size={15}/>Copy link</button><button className="admin-danger admin-secondary" aria-label={`Delete ${item.name}`} onClick={()=>void removeMedia(item)}><Trash2 size={15}/></button></div></article>)}</div>{!filteredMedia.length&&<div className="studio-empty-state"><span><ImageIcon size={30} strokeWidth={1.4}/></span><h2>{media.length?'No matching files':'Your media library'}</h2><p>{media.length?'Try a different search or file type.':'Upload images and documents for your portfolio.'}</p>{!media.length&&<button className="admin-primary" onClick={()=>libraryUpload.current?.click()}><Plus size={16}/>Upload your first file</button>}</div>}</>:section==='advanced'?<div className="admin-advanced admin-form-panel"><div className="studio-backup-heading"><span className="studio-stat-icon"><Download size={22}/></span><div><h2>Content backup</h2><p>Imports stay in your draft until you save.</p></div></div><div className="admin-advanced-actions"><button className="admin-secondary" onClick={exportDraft}><Download size={16}/> Export draft</button><button className="admin-secondary" onClick={()=>importing.current?.click()}><Upload size={16}/> Import JSON</button><input ref={importing} type="file" accept="application/json,.json" hidden onChange={e=>{if(e.target.files?.[0])void importDraft(e.target.files[0]);e.target.value='';}}/></div><label htmlFor="raw-content">Content JSON</label><textarea id="raw-content" rows={20} value={raw} onChange={e=>setRaw(e.target.value)} spellCheck={false}/><button className="admin-secondary" onClick={()=>{try{const valid=contentSchema.safeParse(JSON.parse(raw));if(!valid.success)throw new Error(valid.error.issues.slice(0,3).map(i=>`${i.path.join('.')}: ${i.message}`).join('\n'));setContent(valid.data as PortfolioContent);setMessage('Draft updated. Review and save to publish.');}catch(e){setMessage((e as Error).message);}}}>Apply to draft</button></div>:<div className="admin-form-panel"><Field key={section} name={section} path={section} value={content[section as keyof PortfolioContent] as unknown as Value} template={defaultContent[section as keyof PortfolioContent] as unknown as Value} onChange={value=>setContent(c=>({...c,[section]:value}))} notify={msg=>{setMessage(msg);void loadMedia();}} library={media}/></div>}
 
       <footer className="studio-admin-footnote"><span>Nahin · Portfolio administration</span><span>{dirty?'Draft not published':'Up to date'}</span></footer>
 

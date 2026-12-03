@@ -16,13 +16,14 @@ function shape(value: unknown, key = ''): z.ZodType {
       const fields = Object.fromEntries(keys.map(k => {
         const entry = value.find(v => k in v)[k];
         const schema = shape(entry, k);
-        return [k, value.every(v => k in v) ? schema : schema.optional()];
+        const addedResearchField = key === 'researchDetails' && (k === 'findings' || k === 'limits');
+        return [k, !addedResearchField && value.every(v => k in v) ? schema : schema.optional()];
       }));
       return z.array(z.object(fields).strict()).max(150);
     }
     return z.array(shape(sample)).max(150);
   }
-  if (value && typeof value === 'object') return z.object(Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shape(v, k)]))).strict();
+  if (value && typeof value === 'object') return z.object(Object.fromEntries(Object.entries(value).map(([k, v]) => [k, k === 'academicUpdate' ? z.string().optional() : shape(v, k)]))).strict();
   throw new Error('Unsupported content field');
 }
 export const contentSchema = shape(defaultContent).superRefine((input, ctx) => {

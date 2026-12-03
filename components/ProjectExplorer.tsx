@@ -2,7 +2,7 @@
 import { useContent } from "@/components/ContentProvider";
 import Link from "next/link";
 import { useState } from "react";
-import { Search, ArrowUpRight, X } from "lucide-react";
+import { Search, ArrowUpRight, X, MessageSquare, Gamepad2, Layers, Github, ExternalLink } from "lucide-react";
 
 export default function ProjectExplorer() {
   const { projectDetails } = useContent();
@@ -55,29 +55,29 @@ export default function ProjectExplorer() {
       </p>
       <div className="project-grid">
         {visible.map((p) => (
-          <Link
-            href={`/projects/${p.slug}`}
-            className="project-card project-card-link"
-            key={p.slug}
-          >
-            <div className="cover-wrap">
-              <img
+          <article className="project-card project-card-link" key={p.slug}>
+            <Link href={`/projects/${p.slug}`} className="cover-wrap" aria-label={`View ${p.name}`}>
+              {p.cover ? <img
                 src={p.cover}
                 alt={`${p.name} interface concept`}
                 width={1000}
                 height={600}
                 loading="lazy"
                 decoding="async"
-              />
-            </div>
+              /> : <div className="project-cover-fallback" aria-hidden="true">
+                {p.slug === "talkie" ? <MessageSquare /> : p.slug === "vitkotika" ? <Gamepad2 /> : <Layers />}
+                <span>{p.name}</span>
+              </div>}
+            </Link>
             <div className="project-body">
-              <h2>{p.name}</h2>
+              <h2><Link href={`/projects/${p.slug}`}>{p.name} <ArrowUpRight size={18} aria-hidden /></Link></h2>
               <p>{p.subtitle}</p>
-              <span className="card-detail-link">
-                View project <ArrowUpRight size={18} />
-              </span>
+              {(p.githubLink || p.demo) && <div className="academic-project-actions">
+                {p.githubLink && <a href={p.githubLink} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} source code`}><Github size={15} aria-hidden /> Code</a>}
+                {p.demo && <a href={p.demo} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.name} live`}><ExternalLink size={15} aria-hidden /> Live</a>}
+              </div>}
             </div>
-          </Link>
+          </article>
         ))}
       </div>
       {!visible.length && (

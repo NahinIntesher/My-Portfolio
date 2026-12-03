@@ -92,7 +92,7 @@ export default function ContactForm() {
 
   return (
     <form className="contact-form" onSubmit={onSubmit} noValidate>
-      <p className="form-title">Direct Message</p>
+      <h2 className="form-title">Send a message</h2>
 
       {/* Spam trap, screen reader ba user kono bhabe dekhbe na */}
       <input

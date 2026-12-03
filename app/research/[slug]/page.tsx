@@ -1,20 +1,67 @@
-import Pipeline from "@/components/Pipeline";
 import { getContent } from "@/lib/content-store";
+import { researchLayout } from "@/lib/research-layout";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Cpu, BookOpen } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
-export const dynamic = "force-dynamic";
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) { const {slug} = await params; const { researchDetails } = await getContent(); const r = researchDetails.find(r => r.slug === slug); return { title: r?.title || "Research", description: r?.short }; }
-export default async function ResearchDetail({ params }: { params: Promise<{ slug: string }> }) {
+type ResearchPageProps = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ layout?: string | string[] }>;
+};
+
+export async function generateMetadata({ params }: ResearchPageProps) {
+  const { slug } = await params;
   const { researchDetails } = await getContent();
-  const {slug} = await params;
-  const r = researchDetails.find(r => r.slug === slug); if (!r) notFound();
-  return <section className="section"><div className="container detail-shell"><Link href="/research" className="back-link"><ArrowLeft size={17}/> All research</Link>
-    <header className="detail-heading"><p className="eyebrow">{r.status}</p><h1>{r.title}</h1></header>
-    <Pipeline image={r.pipelineImage} caption={r.pipelineCaption} gallery={r.gallery}/>
-    <div className="detail-grid"><article className="detail-prose"><h2>Overview</h2><p>{r.desc}</p><h2><BookOpen size={21}/> Methods</h2><ul className="detail-list">{r.methods.map(m => <li key={m}>{m}</li>)}</ul></article>
-      <aside className="detail-aside"><h2>Research areas</h2><ul className="tech-tags">{r.areas.map(a => <li key={a}>{a}</li>)}</ul>{!!r.tools.length && <><h2><Cpu size={20}/> Technologies &amp; frameworks</h2><ul className="detail-list">{r.tools.map(t => <li key={t}>{t}</li>)}</ul></>}</aside></div>
-    <nav className="detail-next" aria-label="Other research">{researchDetails.filter(a => a.slug !== r.slug).slice(0,2).map(a => <Link key={a.slug} href={`/research/${a.slug}`}>{a.title}<span>→</span></Link>)}</nav>
-  </div></section>;
+  const research = researchDetails.find(entry => entry.slug === slug);
+  return { title: research?.title || "Research", description: research?.short };
+}
+
+export default async function ResearchDetail({ params, searchParams }: ResearchPageProps) {
+  const [{ slug }, { layout: choice }, { researchDetails }] = await Promise.all([params, searchParams, getContent()]);
+  const research = researchDetails.find(entry => entry.slug === slug);
+  if (!research) notFound();
+  const layout = researchLayout(choice);
+  const preview = layout ? `?layout=${layout}` : "";
+  const sections = [
+    { id: "overview", title: "Overview" },
+    ...(research.methods.length ? [{ id: "methods", title: "Methods" }] : []),
+    ...(research.findings ? [{ id: "findings", title: "Findings" }] : []),
+    ...(research.limits ? [{ id: "limitations", title: "Limitations" }] : []),
+  ];
+
+  return (
+    <section className="section">
+      <div className="container research-paper" data-research-layout={layout}>
+        <Link href={`/research${preview}`} className="back-link"><ArrowLeft size={17} aria-hidden /> All research</Link>
+        <header className="research-paper-header">
+          <p className="academic-label">{research.status}</p>
+          <h1>{research.title}</h1>
+          <p className="research-paper-lede">{research.short}</p>
+        </header>
+        <div className="research-paper-grid">
+          <aside className="research-paper-aside">
+            <nav aria-label="On this page">
+              <p>On this page</p>
+              <ul>{sections.map(section => <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}</ul>
+            </nav>
+            {!!research.areas.length && <div><p>Research areas</p><ul className="tech-tags">{research.areas.map(area => <li key={area}>{area}</li>)}</ul></div>}
+          </aside>
+          <article className="research-paper-body">
+            <section id="overview"><h2>Overview</h2><p>{research.desc}</p></section>
+            {!!research.methods.length && <section id="methods">
+              <h2>Methods</h2><ul>{research.methods.map(method => <li key={method}>{method}</li>)}</ul>
+              {!!research.tools.length && <p className="research-paper-tools"><strong>Tools and frameworks</strong> {research.tools.join(" · ")}</p>}
+            </section>}
+            {research.findings && <section id="findings" className="research-paper-findings"><h2>Findings</h2><p>{research.findings}</p></section>}
+            {research.limits && <section id="limitations"><h2>Limitations</h2><p>{research.limits}</p></section>}
+          </article>
+        </div>
+        <nav className="detail-next" aria-label="Other research">
+          {researchDetails.filter(entry => entry.slug !== slug).slice(0, 2).map(entry =>
+            <Link key={entry.slug} href={`/research/${entry.slug}${preview}`}>{entry.title}<ArrowUpRight size={17} aria-hidden /></Link>
+          )}
+        </nav>
+      </div>
+    </section>
+  );
 }

@@ -2,9 +2,9 @@ import {mkdir,writeFile} from 'node:fs/promises';
 const flows={
  'research-ai-awareness':['AI awareness research',['Interviews & surveys','Perception analysis','Participatory design','Vision model','Mobile awareness tool']],
  'research-nutrisight':['NutriSight recognition & nutrition',['Food image','YOLO26n-Seg','ViT-LSTM refinement','ViT-Small regression','Nutrition insights']],
- 'research-mcp-security':['MCP security evaluation',['299 MCP servers','Metadata collection','Four security frameworks','Controlled experiments','Comparative evaluation']],
+ 'research-mcp-security':['MCP security survey',['Literature review','Four security approaches','Synthetic pilot','Compare evidence','Identify limitations']],
  'research-int8-quantization':['INT8 quantization evaluation',['CIFAR-10 / CIFAR-10-C','TinyCNN / MobileNetV2','FP32 / PTQ / QAT','INT8-RPTQ calibration','Robustness & device cost']],
- 'research-ai-assisted-parenting':['AI-assisted parenting study',['Parent interviews','Qualitative coding','Thematic analysis','User personas','Design guidelines']],
+ 'research-ai-assisted-parenting':['CareNest study',['Interviews & surveys','Thematic analysis','Co-design','CareNest prototype','Usability evaluation']],
  deepshield:['DeepShield video analysis',['Video input','Face detection & frames','Swin + DCT features','Temporal Transformer','Real / deepfake prediction']],
  nutrisight:['NutriSight application workflow',['Mobile meal capture','FastAPI inference','Segmentation & recognition','Nutrition estimation','Dietary profile insights']],
  discoveryou:['DiscoverYou platform architecture',['React interface','Node.js services','Contests & courses','MySQL persistence','Talent & opportunities']],

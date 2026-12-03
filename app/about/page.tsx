@@ -19,7 +19,6 @@ export default async function AboutPage() {
               {about.paragraphs.map((p, i) => (
                 <p key={i} className={i > 0 ? "mt-5" : ""}>{p}</p>
               ))}
-              <p className="about-quote">“{about.goal}”</p>
             </div>
             <SideBox title="Research Interests" items={researchInterests} />
           </div>

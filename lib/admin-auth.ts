@@ -20,8 +20,18 @@ export async function isAdmin() {
   try { const {payload} = await jwtVerify(token, secret(), { algorithms: ['HS256'], issuer: 'nahin-portfolio', audience: 'portfolio-admin' }); return payload.sub === 'portfolio-owner' && payload.version === fingerprint(); } catch { return false; }
 }
 export function checkOrigin(req: NextRequest) {
+  const origin = req.headers.get('origin');
+  if (!origin || req.headers.get('sec-fetch-site') === 'cross-site') return false;
   const expected = process.env.APP_ORIGIN || req.nextUrl.origin;
-  return req.headers.get('origin') === expected && req.headers.get('sec-fetch-site') !== 'cross-site';
+  if (origin === expected) return true;
+  if (process.env.VERCEL) return false;
+
+  // The same local server can be opened as localhost or 127.0.0.1.
+  // Keep the protocol and port exact and keep hosted origins strict.
+  const loopbackOrigin = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
+  if (![origin, expected, req.nextUrl.origin].every(value => loopbackOrigin.test(value))) return false;
+  const port = (value: string) => new URL(value).port;
+  return port(origin) === port(expected) && port(req.nextUrl.origin) === port(expected);
 }
 let localAttempts = { count: 0, until: 0 };
 export async function loginAllowed() {

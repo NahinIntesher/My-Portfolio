@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import PageHead from "@/components/PageHead";
 import Reveal from "@/components/Reveal";
 import SideBox from "@/components/SideBox";
+import { GraduationCap } from "lucide-react";
 
 
 export const metadata: Metadata = { title: "Teaching", description: "Teaching and academic experience of Nahin Intesher." };
@@ -14,16 +15,16 @@ export default async function TeachingPage() {
       <div className="container">
         <PageHead
           no="05"
-          title="Teaching & Academic Experience"
+          title="Teaching"
           tag="Experience & Interests"
         />
         <Reveal>
           <div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-14">
-            <div className="space-y-12">
+            <div className="space-y-5">
               {teaching.map((t) => (
-                <article className="teach-entry" key={t.role}>
-                  <span className="r-index">{t.period}</span>
-                  <h3 className="t-degree">{t.role}</h3>
+                <article className="teach-entry academic-panel" key={t.role}>
+                  <p className="academic-label"><GraduationCap size={18} aria-hidden /> {t.period}</p>
+                  <h2 className="t-degree">{t.role}</h2>
                   <p className="inst">{t.org} <span>· {t.place}</span></p>
                   <p className="desc">{t.desc}</p>
                   <ul className="dash-list">

@@ -3,7 +3,7 @@ import { useContent } from "@/components/ContentProvider";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { X, ArrowUpRight, Menu } from "lucide-react";
+import { X, ChevronRight, FileText, Menu } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 
 export default function Header() {
@@ -63,7 +63,7 @@ export default function Header() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span>CV</span>
+              <FileText size={17} aria-hidden /><span>CV</span>
             </a>
             <ThemeToggle />
             <button
@@ -120,7 +120,7 @@ export default function Header() {
               onClick={() => setOpen(false)}
               aria-label="Close navigation"
             >
-              CLOSE <X size={20} />
+              <X size={20} aria-hidden />
             </button>
           </div>
           <nav className="nav-grid" aria-label="All sections">
@@ -136,13 +136,12 @@ export default function Header() {
                 onClick={() => setOpen(false)}
               >
                 <span>{r.short}</span>
-                <ArrowUpRight size={22} />
+                <ChevronRight size={18} aria-hidden />
               </Link>
             ))}
           </nav>
           <a className="navigation-email" href={`mailto:${profile.email}`}>
             {profile.email}
-            <ArrowUpRight size={16} />
           </a>
         </div>
       </dialog>

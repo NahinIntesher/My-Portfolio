@@ -1,7 +1,7 @@
 import { getContent } from "@/lib/content-store";
 import type { Metadata } from "next";
 import PageHead from "@/components/PageHead";
-import Reveal from "@/components/Reveal";
+import { CalendarDays, GraduationCap, MapPin } from "lucide-react";
 
 
 export const metadata: Metadata = {
@@ -15,27 +15,36 @@ export default async function EducationPage() {
     <section className="section">
       <div className="container">
         <PageHead no="04" title="Education" tag="Academic Record" />
-        <Reveal>
-          <ol className="timeline mt-12">
-            {education.map((e) => (
-              <li key={e.degree}>
-                <h3 className="t-degree">{e.degree}</h3>
-                <p className="t-inst">
-                  {e.school} <span>· {e.place}</span>
-                </p>
-                <p className="t-years">
-                  {e.result ? `${e.years} · ${e.result}` : e.years}
-                </p>
-                {e.notes.map((n) => (
-                  <p className="t-note" key={n.label}>
-                    <span className="t-label">{n.label}</span>
-                    {n.text}
-                  </p>
-                ))}
-              </li>
-            ))}
-          </ol>
-        </Reveal>
+        <ol className="education-timeline" role="list">
+          {education.map((entry) => (
+            <li className="education-entry" key={entry.degree}>
+              <span className="education-mark"><GraduationCap size={20} aria-hidden /></span>
+              <div className="education-card">
+                <header className="education-card-head">
+                  <div>
+                    <h2>{entry.degree}</h2>
+                    <p className="education-school">{entry.school}</p>
+                  </div>
+                  {entry.result && <p className="education-result">{entry.result}</p>}
+                </header>
+                <div className="education-meta">
+                  {entry.years && <span><CalendarDays size={16} aria-hidden />{entry.years}</span>}
+                  {entry.place && <span><MapPin size={16} aria-hidden />{entry.place}</span>}
+                </div>
+                {entry.notes.length > 0 && (
+                  <dl className="education-notes">
+                    {entry.notes.map((note) => (
+                      <div key={note.label}>
+                        <dt>{note.label}</dt>
+                        <dd>{note.text}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

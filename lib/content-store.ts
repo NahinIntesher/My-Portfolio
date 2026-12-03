@@ -4,6 +4,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { defaultContent, type PortfolioContent } from './content-defaults';
 import { validateContent } from './content-validation';
+import { refreshAcademicContent } from './academic-refresh';
 
 type Snapshot = { revision: number; content: PortfolioContent };
 const localPath = () => path.join(process.env.PORTFOLIO_LOCAL_DATA_DIR || path.join(process.cwd(), '.portfolio'), 'content.json');
@@ -14,10 +15,10 @@ export async function readSnapshot(): Promise<Snapshot> {
   if (process.env.DATABASE_URL) {
     const rows = await database()`SELECT revision, content FROM portfolio_content WHERE id = 1`;
     if (!rows.length) return { revision: 0, content: defaultContent };
-    return { revision: Number(rows[0].revision), content: validateContent(rows[0].content) };
+    return { revision: Number(rows[0].revision), content: refreshAcademicContent(validateContent(rows[0].content)) };
   }
   if (process.env.VERCEL) return { revision: 0, content: defaultContent };
-  try { const saved = JSON.parse(await fs.readFile(localPath(), 'utf8')); return { revision: saved.revision, content: validateContent(saved.content) }; } catch (e) {
+  try { const saved = JSON.parse(await fs.readFile(localPath(), 'utf8')); return { revision: saved.revision, content: refreshAcademicContent(validateContent(saved.content)) }; } catch (e) {
     if ((e as NodeJS.ErrnoException).code === 'ENOENT') return { revision: 0, content: defaultContent };
     throw e;
   }

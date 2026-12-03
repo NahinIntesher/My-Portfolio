@@ -1,7 +1,9 @@
 import * as data from './data';
 import { projectDetails, researchDetails } from './details';
+import { refreshAcademicContent, researchUpdates } from './academic-refresh';
 
-export const defaultContent = {
+const bundledContent = {
+  academicUpdate: undefined as string | undefined,
   profile: { ...data.profile, image: '/cvimage.jpg', cvFile: '/cv.pdf' },
   heroBio: data.heroBio,
   about: data.about,
@@ -17,6 +19,14 @@ export const defaultContent = {
   now: data.now,
   routes: data.routes,
   projectDetails: projectDetails.map(p => ({ ...p, demo: p.demo || '', pipelineImage: `/pipelines/${p.slug}.svg`, pipelineCaption: 'Working pipeline', gallery: [] as { image: string; caption: string }[] })),
-  researchDetails: researchDetails.map(r => ({ ...r, pipelineImage: `/pipelines/research-${r.slug}.svg`, pipelineCaption: 'Research workflow', gallery: [] as { image: string; caption: string }[] })),
+  researchDetails: researchDetails.map(r => ({
+    ...r,
+    findings: researchUpdates[r.slug]?.findings ?? '',
+    limits: researchUpdates[r.slug]?.limits ?? '',
+    pipelineImage: `/pipelines/research-${r.slug}.svg`,
+    pipelineCaption: 'Research workflow',
+    gallery: [] as { image: string; caption: string }[],
+  })),
 };
-export type PortfolioContent = typeof defaultContent;
+export type PortfolioContent = typeof bundledContent;
+export const defaultContent = refreshAcademicContent(bundledContent);
