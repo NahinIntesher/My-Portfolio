@@ -35,12 +35,12 @@ export default function ProjectExplorer() {
             </button>
           ))}
         </div>
-        <label className="project-search">
-          <Search size={18} />
+        <div className="project-search">
+          <Search size={18} aria-hidden />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search projects or technologies"
+            placeholder="Search projects"
             aria-label="Search projects"
           />
           {query && (
@@ -48,7 +48,7 @@ export default function ProjectExplorer() {
               <X size={16} />
             </button>
           )}
-        </label>
+        </div>
       </div>
       <p className="results-note" role="status">
         {visible.length} {visible.length === 1 ? "project" : "projects"}
@@ -71,7 +71,9 @@ export default function ProjectExplorer() {
             </Link>
             <div className="project-body">
               <h2><Link href={`/projects/${p.slug}`}>{p.name} <ArrowUpRight size={18} aria-hidden /></Link></h2>
-              <p>{p.subtitle}</p>
+              <ul className="project-card-tech" aria-label="Technologies">
+                {p.technologies.slice(0, 3).map(technology => <li key={technology}>{technology}</li>)}
+              </ul>
               {(p.githubLink || p.demo) && <div className="academic-project-actions">
                 {p.githubLink && <a href={p.githubLink} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} source code`}><Github size={15} aria-hidden /> Code</a>}
                 {p.demo && <a href={p.demo} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.name} live`}><ExternalLink size={15} aria-hidden /> Live</a>}
@@ -83,7 +85,6 @@ export default function ProjectExplorer() {
       {!visible.length && (
         <div className="empty-results">
           <h2>No matching projects</h2>
-          <p>Try a different name or technology.</p>
           <button
             className="btn btn-ghost"
             onClick={() => {

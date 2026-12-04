@@ -19,7 +19,7 @@ export default async function ContactPage() {
   return (
     <section className="section">
       <div className="container">
-        <PageHead no="09" title="Contact" tag="Contact" />
+        <PageHead title="Contact" />
         <div className="academic-contact-grid">
           <section className="academic-panel" aria-labelledby="contact-details">
             <h2 id="contact-details">Contact details</h2>

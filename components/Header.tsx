@@ -56,15 +56,13 @@ export default function Header() {
               ))}
           </nav>
           <div className="header-tools">
-            <a
+            <Link
               className="nav-cv"
               aria-label="View CV"
-              href={profile.cv}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/cv"
             >
               <FileText size={17} aria-hidden /><span>CV</span>
-            </a>
+            </Link>
             <ThemeToggle />
             <button
               className="menu-btn"

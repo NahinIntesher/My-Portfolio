@@ -10,18 +10,16 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-  const { projectDetails } = await getContent();
+  const [{ slug }, { projectDetails }] = await Promise.all([params, getContent()]);
   const p = projectDetails.find((p) => p.slug === slug);
-  return { title: p?.name || "Project", description: p?.subtitle };
+  return { title: p?.name || "Project", description: p?.description };
 }
 export default async function ProjectDetail({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { projectDetails } = await getContent();
-  const { slug } = await params;
+  const [{ projectDetails }, { slug }] = await Promise.all([getContent(), params]);
   const p = projectDetails.find((p) => p.slug === slug);
   if (!p) notFound();
   return (
@@ -31,30 +29,16 @@ export default async function ProjectDetail({
           <ArrowLeft size={17} /> All projects
         </Link>
         <header className="detail-heading">
-          <p className="eyebrow">
-            {p.category} / {p.date}
-          </p>
           <h1>{p.name}</h1>
-        </header>
-        {p.cover && <figure className="academic-project-cover"><img src={p.cover} width={1000} height={600} alt={`${p.name} interface`} /></figure>}
-        <Pipeline
-          image={p.pipelineImage}
-          caption={p.pipelineCaption}
-          gallery={p.gallery}
-        />
-        <div className="detail-grid">
-          <article className="detail-prose">
-            <h2>About the project</h2>
-            <p>{p.description}</p>
-            <div className="detail-actions">
-              <a
+          {(p.githubLink || p.demo) && <div className="detail-actions">
+              {p.githubLink && <a
                 className="btn btn-solid"
                 href={p.githubLink}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Github size={18} /> Repository <ArrowUpRight size={17} />
-              </a>
+                <Github size={18} aria-hidden /> Repository <ArrowUpRight size={17} aria-hidden />
+              </a>}
               {p.demo && (
                 <a
                   className="btn btn-ghost"
@@ -62,10 +46,16 @@ export default async function ProjectDetail({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Live demo <ArrowUpRight size={17} />
+                  Live demo <ArrowUpRight size={17} aria-hidden />
                 </a>
               )}
-            </div>
+          </div>}
+        </header>
+        {p.cover && <figure className="academic-project-cover"><img src={p.cover} width={1000} height={600} alt={`${p.name} interface`} /></figure>}
+        <div className="detail-grid">
+          <article className="detail-prose">
+            <h2>About the project</h2>
+            <p>{p.description}</p>
           </article>
           <aside className="detail-aside">
             <h2>
@@ -84,6 +74,7 @@ export default async function ProjectDetail({
             </dl>
           </aside>
         </div>
+        <Pipeline image={p.pipelineImage} caption={p.pipelineCaption} gallery={p.gallery} />
         <nav className="detail-next" aria-label="Other projects">
           {projectDetails
             .filter((a) => a.slug !== p.slug && a.category === p.category)
@@ -91,7 +82,7 @@ export default async function ProjectDetail({
             .map((a) => (
               <Link key={a.slug} href={`/projects/${a.slug}`}>
                 {a.name}
-                <span>→</span>
+                <ArrowUpRight size={17} aria-hidden />
               </Link>
             ))}
         </nav>

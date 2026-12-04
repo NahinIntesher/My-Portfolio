@@ -1,5 +1,6 @@
 import { getContent } from "@/lib/content-store";
 import { researchLayout } from "@/lib/research-layout";
+import { publicationForResearch } from "@/lib/research-publications";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
@@ -10,16 +11,17 @@ type ResearchPageProps = {
 };
 
 export async function generateMetadata({ params }: ResearchPageProps) {
-  const { slug } = await params;
-  const { researchDetails } = await getContent();
+  const [{ slug }, { researchDetails, publications }] = await Promise.all([params, getContent()]);
   const research = researchDetails.find(entry => entry.slug === slug);
-  return { title: research?.title || "Research", description: research?.short };
+  const publication = publicationForResearch(slug, publications);
+  return { title: publication?.title ?? research?.title ?? "Research", description: publication?.abstract ?? research?.short };
 }
 
 export default async function ResearchDetail({ params, searchParams }: ResearchPageProps) {
-  const [{ slug }, { layout: choice }, { researchDetails }] = await Promise.all([params, searchParams, getContent()]);
+  const [{ slug }, { layout: choice }, { researchDetails, publications }] = await Promise.all([params, searchParams, getContent()]);
   const research = researchDetails.find(entry => entry.slug === slug);
   if (!research) notFound();
+  const publication = publicationForResearch(slug, publications);
   const layout = researchLayout(choice);
   const preview = layout ? `?layout=${layout}` : "";
   const sections = [
@@ -34,9 +36,11 @@ export default async function ResearchDetail({ params, searchParams }: ResearchP
       <div className="container research-paper" data-research-layout={layout}>
         <Link href={`/research${preview}`} className="back-link"><ArrowLeft size={17} aria-hidden /> All research</Link>
         <header className="research-paper-header">
-          <p className="academic-label">{research.status}</p>
-          <h1>{research.title}</h1>
-          <p className="research-paper-lede">{research.short}</p>
+          <h1>{publication?.title ?? research.title}</h1>
+          <div className="research-byline">
+            {[publication?.type, publication?.year, publication?.status ?? research.status].filter(Boolean).map((value, index) => <span key={index}>{value}</span>)}
+            {publication && <Link href={`/publications#publication-${publication.id}`}>Publication record <ArrowUpRight size={15} aria-hidden /></Link>}
+          </div>
         </header>
         <div className="research-paper-grid">
           <aside className="research-paper-aside">
@@ -47,7 +51,7 @@ export default async function ResearchDetail({ params, searchParams }: ResearchP
             {!!research.areas.length && <div><p>Research areas</p><ul className="tech-tags">{research.areas.map(area => <li key={area}>{area}</li>)}</ul></div>}
           </aside>
           <article className="research-paper-body">
-            <section id="overview"><h2>Overview</h2><p>{research.desc}</p></section>
+            <section id="overview"><h2>Overview</h2><p>{publication?.abstract ?? research.desc}</p></section>
             {!!research.methods.length && <section id="methods">
               <h2>Methods</h2><ul>{research.methods.map(method => <li key={method}>{method}</li>)}</ul>
               {!!research.tools.length && <p className="research-paper-tools"><strong>Tools and frameworks</strong> {research.tools.join(" · ")}</p>}
@@ -58,7 +62,7 @@ export default async function ResearchDetail({ params, searchParams }: ResearchP
         </div>
         <nav className="detail-next" aria-label="Other research">
           {researchDetails.filter(entry => entry.slug !== slug).slice(0, 2).map(entry =>
-            <Link key={entry.slug} href={`/research/${entry.slug}${preview}`}>{entry.title}<ArrowUpRight size={17} aria-hidden /></Link>
+            <Link key={entry.slug} href={`/research/${entry.slug}${preview}`}>{publicationForResearch(entry.slug, publications)?.title ?? entry.title}<ArrowUpRight size={17} aria-hidden /></Link>
           )}
         </nav>
       </div>

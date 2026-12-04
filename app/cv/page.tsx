@@ -27,7 +27,7 @@ export default async function CVPage() {
           data={profile.cvFile}
           type="application/pdf"
           aria-label="Nahin Intesher curriculum vitae preview"
-          style={{ display: "block", width: "100%", height: "80vh", minHeight: 560, marginTop: 32, border: "1px solid var(--line)", background: "var(--surface)" }}
+          className="research-document-preview"
         >
           <div className="cv-preview-fallback">
             <p>Your browser could not show the CV preview.</p>

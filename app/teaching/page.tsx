@@ -13,11 +13,7 @@ export default async function TeachingPage() {
   return (
     <section className="section">
       <div className="container">
-        <PageHead
-          no="05"
-          title="Teaching"
-          tag="Experience & Interests"
-        />
+        <PageHead title="Teaching" />
         <Reveal>
           <div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-14">
             <div className="space-y-5">
@@ -32,7 +28,13 @@ export default async function TeachingPage() {
                   </ul>
                 </article>
               ))}
-              <aside className="reference-card"><p className="eyebrow">ACADEMIC REFERENCE</p><h3>{reference.name}</h3><p>{reference.role} · {reference.department}</p><p><strong>{reference.institution}</strong></p><p className="fineprint">{reference.contact}</p></aside>
+              <aside className="reference-card">
+                <p className="eyebrow">ACADEMIC REFERENCE</p>
+                <h3>{reference.name}</h3>
+                <p>{reference.role} · {reference.department}</p>
+                <p><strong>{reference.institution}</strong></p>
+                <p className="fineprint">{reference.contact}</p>
+              </aside>
             </div>
             <SideBox title="Academic Teaching Interests" items={teachingInterests} />
           </div>

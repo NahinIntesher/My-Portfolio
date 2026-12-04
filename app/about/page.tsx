@@ -12,7 +12,7 @@ export default async function AboutPage() {
   return (
     <section className="section">
       <div className="container">
-        <PageHead no="01" title="About Me" tag="Profile" />
+        <PageHead title="About Me" />
         <Reveal>
           <div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_290px] lg:gap-14">
             <div className="about-prose">

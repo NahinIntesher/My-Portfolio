@@ -14,7 +14,7 @@ export default async function EducationPage() {
   return (
     <section className="section">
       <div className="container">
-        <PageHead no="04" title="Education" tag="Academic Record" />
+        <PageHead title="Education" />
         <ol className="education-timeline" role="list">
           {education.map((entry) => (
             <li className="education-entry" key={entry.degree}>

@@ -101,12 +101,6 @@ export function refreshAcademicContent(content: PortfolioContent): PortfolioCont
       ? { ...entry, period:"2023 - 2026" }
       : entry.role === "Academic Instructor" ? { ...entry, points:["Teach students in grades 9–12 and explain concepts through practical examples."] } : entry),
     researchDetails,
-    publications: content.publications.map(entry => {
-      const slug = ["ai-awareness", "nutrisight", "mcp-security", "int8-quantization"][Number(entry.id.slice(1)) - 1];
-      const update = researchUpdates[slug];
-      return update ? { ...entry, title:update.title, abstract:update.desc,
-        bibtex:entry.bibtex.replace(entry.title, update.title) } : entry;
-    }),
     projectDetails,
   };
 }

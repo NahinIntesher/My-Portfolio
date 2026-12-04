@@ -7,6 +7,7 @@ import {load} from './modules.mjs';
 const {defaultContent}=load('lib/content-defaults.ts');
 const {contentSchema}=load('lib/content-validation.ts');
 const {refreshAcademicContent}=load('lib/academic-refresh.ts');
+const {publicationForResearch}=load('lib/research-publications.ts');
 const clone=()=>structuredClone(defaultContent);
 
 test('project identities remain attached to their own repositories after list edits',()=>{
@@ -56,6 +57,19 @@ test('older saved content receives the academic refresh only once',()=>{
   assert.equal(refreshed.projectDetails.find(entry=>entry.slug==='diganta').demo,'https://diganta.kodofact.com');
   refreshed.projectDetails=refreshed.projectDetails.filter(entry=>entry.slug!=='talkie');
   assert.equal(refreshAcademicContent(refreshed),refreshed);
+});
+test('saved publication edits remain the source for linked research after migration and reordering',()=>{
+  const legacy=clone();
+  delete legacy.academicUpdate;
+  legacy.publications.reverse();
+  const edited=legacy.publications.find(entry=>entry.id==='p2');
+  edited.title='Revised study title';
+  edited.status='Accepted';
+  edited.abstract='Revised study abstract.';
+  const updated=refreshAcademicContent(contentSchema.parse(legacy));
+  assert.deepEqual(publicationForResearch('nutrisight',updated.publications),edited);
+  assert.equal(publicationForResearch('ai-assisted-parenting',updated.publications),undefined);
+  assert.equal(publicationForResearch('nutrisight',[]),undefined);
 });
 test('rejects executable and protocol-relative URLs in nested content',()=>{for(const bad of ['javascript:alert(1)','//evil.example/a','data:text/html,test','/\\evil.example']){const c=clone();c.projectDetails[0].gallery=[{image:bad,caption:'x'}];assert.equal(contentSchema.safeParse(c).success,false);}});
 test('rejects duplicate and invalid detail slugs',()=>{const c=clone();c.projectDetails[1].slug=c.projectDetails[0].slug;assert.equal(contentSchema.safeParse(c).success,false);c.projectDetails[1].slug='../test';assert.equal(contentSchema.safeParse(c).success,false);});

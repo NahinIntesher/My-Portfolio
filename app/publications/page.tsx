@@ -1,7 +1,6 @@
 import { getContent } from "@/lib/content-store";
 import type { Metadata } from "next";
 import PageHead from "@/components/PageHead";
-import Reveal from "@/components/Reveal";
 import PublicationCard from "@/components/PublicationCard";
 
 
@@ -16,18 +15,12 @@ export default async function PublicationsPage() {
   return (
     <section className="section">
       <div className="container">
-        <PageHead
-          no="03"
-          title="Publications"
-          tag="Output & Status"
-        />
-        <Reveal>
-          <div className="pub-list mt-12">
-            {publications.map((p) => (
-              <PublicationCard key={p.id} pub={p} />
-            ))}
-          </div>
-        </Reveal>
+        <PageHead title="Publications" />
+        <div className="pub-list">
+          {publications.map((publication) => (
+            <PublicationCard key={publication.id} pub={publication} />
+          ))}
+        </div>
       </div>
     </section>
   );

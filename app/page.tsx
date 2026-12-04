@@ -1,56 +1,75 @@
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, FileText } from "lucide-react";
+import { ArrowRight, BookOpen, FileText, FlaskConical, FolderKanban, GraduationCap, MapPin, type LucideIcon } from "lucide-react";
 import { getContent } from "@/lib/content-store";
+import { publicationForResearch } from "@/lib/research-publications";
+
+type HomeCollection = {
+  title: string;
+  href: string;
+  Icon: LucideIcon;
+  items: { id: string; name: string; href?: string }[];
+};
 
 export default async function HomePage() {
-  const { profile, heroBio, researchInterests, researchDetails, teaching, education } = await getContent();
-  const selected = researchDetails.slice(0, 3);
+  const { profile, heroBio, researchInterests, researchDetails, publications, teaching, education, projectDetails } = await getContent();
   const university = education.find(entry => /^(b\.sc\.|bachelor)/i.test(entry.degree))?.school;
+  const collections: HomeCollection[] = [
+    {
+      title: "Research", href: "/research", Icon: FlaskConical,
+      items: researchDetails.slice(0, 2).map(study => ({
+        id: study.slug,
+        name: publicationForResearch(study.slug, publications)?.title ?? study.title,
+        href: `/research/${study.slug}`,
+      })),
+    },
+    {
+      title: "Teaching", href: "/teaching", Icon: GraduationCap,
+      items: teaching.slice(0, 2).map(entry => ({ id: entry.role + entry.org, name: entry.role })),
+    },
+    {
+      title: "Projects", href: "/projects", Icon: FolderKanban,
+      items: projectDetails.slice(0, 2).map(project => ({ id: project.slug, name: project.name, href: `/projects/${project.slug}` })),
+    },
+  ];
 
   return (
     <div className="container academic-home monograph-home">
       <section className="academic-hero" aria-labelledby="academic-name">
         <div className="academic-intro">
-          {university && <p className="academic-label">{university}</p>}
           <h1 id="academic-name">{profile.name}</h1>
           <p className="academic-role">{profile.role}</p>
-          <p className="academic-bio">{heroBio}</p>
+          <div className="home-affiliation">
+            {university && <Link href="/education"><GraduationCap size={18} aria-hidden />{university}</Link>}
+            {profile.location && <span><MapPin size={17} aria-hidden />{profile.location}</span>}
+          </div>
+          {heroBio && <p className="academic-bio">{heroBio}</p>}
           <div className="academic-actions">
             <Link href="/research" className="btn btn-solid"><BookOpen size={18} aria-hidden /> Explore research</Link>
-            <Link href={profile.cv} className="btn btn-ghost"><FileText size={17} aria-hidden /> View CV</Link>
+            <Link href="/cv" className="btn btn-ghost"><FileText size={17} aria-hidden /> View CV</Link>
           </div>
         </div>
         {profile.image && <figure className="academic-portrait">
           <img src={profile.image} alt={profile.name} width={320} height={320} fetchPriority="high" />
-          <figcaption>{profile.location}</figcaption>
         </figure>}
       </section>
 
-      <div className="monograph-home-content">
-        <div>
-          {!!selected.length && <section className="monograph-home-section" aria-labelledby="home-research">
-            <div className="monograph-section-head"><h2 id="home-research">Selected research</h2><Link href="/research">All research <ArrowUpRight size={15} aria-hidden /></Link></div>
-            {selected.map(study => <article className="monograph-entry" key={study.slug}>
-              <div className="monograph-entry-meta"><span>{study.areas[0]}</span></div>
-              <h3><Link href={`/research/${study.slug}`}>{study.title} <ArrowUpRight size={16} aria-hidden /></Link></h3>
-              <p>{study.short}</p>
-            </article>)}
-          </section>}
-          {!!teaching.length && <section className="monograph-home-section" aria-labelledby="home-teaching">
-            <div className="monograph-section-head"><h2 id="home-teaching">Teaching experience</h2><Link href="/teaching">All teaching <ArrowUpRight size={15} aria-hidden /></Link></div>
-            {teaching.slice(0, 2).map(entry => <article className="monograph-entry" key={entry.role + entry.org}>
-              <div className="monograph-entry-meta"><span>{entry.org}</span><span>{entry.period}</span></div>
-              <h3>{entry.role}</h3>
-              <p>{entry.desc}</p>
-            </article>)}
-          </section>}
-        </div>
-
-        {!!researchInterests.length && <aside className="monograph-interests" aria-labelledby="home-interests">
+      {researchInterests.length > 0 && (
+        <section className="home-interests" aria-labelledby="home-interests">
           <h2 id="home-interests">Research interests</h2>
           <ul>{researchInterests.map(interest => <li key={interest}>{interest}</li>)}</ul>
-          <Link href="/research/document">Research PDF <ArrowUpRight size={15} aria-hidden /></Link>
-        </aside>}
+        </section>
+      )}
+
+      <div className="home-collections">
+        {collections.filter(collection => collection.items.length > 0).map(({ title, href, Icon, items }) => (
+          <section className="home-collection" key={title}>
+            <h2><Icon size={23} strokeWidth={1.7} aria-hidden />{title}</h2>
+            <ul>{items.map(item => (
+              <li key={item.id}>{item.href ? <Link href={item.href}>{item.name}<ArrowRight size={16} aria-hidden /></Link> : item.name}</li>
+            ))}</ul>
+            <Link className="home-see-all" href={href}>See all {title.toLowerCase()}<ArrowRight size={17} aria-hidden /></Link>
+          </section>
+        ))}
       </div>
     </div>
   );

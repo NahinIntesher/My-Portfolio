@@ -1,55 +1,63 @@
 "use client";
 
-import { useState, useId } from "react";
-import { ChevronDown, Copy, Check } from "lucide-react";
+import { useEffect, useId, useState } from "react";
+import { Check, ChevronDown, Copy } from "lucide-react";
 import type { Publication } from "@/lib/data";
 
 export default function PublicationCard({ pub }: { pub: Publication }) {
   const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const panelId = useId();
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">("idle");
+  const id = useId();
+  const titleId = `${id}-title`;
+  const abstractId = `${id}-abstract`;
+
+  useEffect(() => {
+    if (copyState !== "copied") return;
+    const timer = window.setTimeout(() => setCopyState("idle"), 1800);
+    return () => window.clearTimeout(timer);
+  }, [copyState]);
 
   async function copyBibtex() {
-    let success = false;
     try {
       await navigator.clipboard.writeText(pub.bibtex);
-      success = true;
+      setCopyState("copied");
     } catch {
-      const t = document.createElement("textarea");
-      t.value = pub.bibtex;
-      t.style.position = "fixed";
-      t.style.opacity = "0";
-      document.body.appendChild(t);
-      t.select();
-      try { success = document.execCommand("copy"); } catch {}
-      t.remove();
+      setCopyState("manual");
     }
-    if (!success) return;
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
   }
 
   return (
-    <article className="pub">
-      <div className="pub-row">
-        <div>
-          <h2>{pub.title}</h2>
-          <p className="pub-meta"><b>{pub.type}</b> · {pub.year} · {pub.status}</p>
+    <article className="pub publication-card" id={`publication-${pub.id}`} aria-labelledby={titleId}>
+      <div className="publication-summary">
+        <div className="publication-details">
+          <h2 id={titleId}>{pub.title}</h2>
+          <div className="publication-meta">
+            {pub.type && <span className="publication-type">{pub.type}</span>}
+            {pub.year && <span>{pub.year}</span>}
+            {pub.status && <span>{pub.status}</span>}
+          </div>
         </div>
-        <div className="pub-actions">
-          <button className={`chip-btn${open ? " is-open" : ""}`} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)}>
-            Abstract <ChevronDown size={12} className="chip-caret" />
-          </button>
-          <button className={`chip-btn${copied ? " is-copied" : ""}`} onClick={copyBibtex} aria-label={`Copy BibTeX entry for ${pub.title}`}>
-            {copied ? "Copied" : "BibTeX"} {copied ? <Check size={15} /> : <Copy size={15} />}
-          </button>
-        </div>
+        {(pub.abstract || pub.bibtex) && (
+          <div className="publication-actions">
+            {pub.abstract && <button type="button" className="publication-button publication-abstract-button" aria-expanded={open} aria-controls={abstractId} onClick={() => setOpen(visible => !visible)}>
+              Abstract <ChevronDown size={16} aria-hidden />
+            </button>}
+            {pub.bibtex && <button type="button" className="publication-button" onClick={copyBibtex}>
+              {copyState === "copied" ? <><Check size={16} aria-hidden /> Copied</> : <><Copy size={16} aria-hidden /> Copy BibTeX</>}
+            </button>}
+          </div>
+        )}
       </div>
-      <div id={panelId} className={`pub-abs${open ? " open" : ""}`} hidden={!open}>
-        <div>
-          <p>{pub.abstract}</p>
-        </div>
-      </div>
+      {pub.abstract && <div className="publication-panel" id={abstractId} hidden={!open}>
+        <p>{pub.abstract}</p>
+      </div>}
+      {copyState === "manual" && <div className="publication-panel">
+        <label htmlFor={`${id}-bibtex`}>Select and copy the BibTeX citation</label>
+        <textarea id={`${id}-bibtex`} value={pub.bibtex} readOnly rows={5} onFocus={event => event.currentTarget.select()} />
+      </div>}
+      <span className="sr-only" role="status">
+        {copyState === "copied" ? "BibTeX copied to clipboard." : copyState === "manual" ? "BibTeX is ready for manual copy below." : ""}
+      </span>
     </article>
   );
 }
