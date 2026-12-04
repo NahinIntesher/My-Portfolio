@@ -1,10 +1,9 @@
 import { NextRequest,NextResponse } from 'next/server';
 import { put,del } from '@vercel/blob';
-import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { checkOrigin,isAdmin } from '@/lib/admin-auth';
-import { fileType,mediaItems,uploadDirectory } from '@/lib/media';
+import { fileType,mediaDisplayName,mediaItems,uploadDirectory,uploadFilename } from '@/lib/media';
 import { readSnapshot,storageReady } from '@/lib/content-store';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -22,10 +21,10 @@ export async function POST(req:NextRequest){
     if(!(file instanceof File)||!file.size||file.size>4*1024*1024)return NextResponse.json({error:'Choose a PNG, JPG, WebP or PDF up to 4 MB.'},{status:400});
     const bytes=Buffer.from(await file.arrayBuffer()),type=fileType(bytes);
     if(!type)return NextResponse.json({error:'Unsupported file content. Use PNG, JPG, WebP or PDF.'},{status:400});
-    const name=`${randomUUID()}.${type.ext}`;let url:string;
+    const name=uploadFilename(file.name,type.ext);let url:string;
     if(process.env.BLOB_READ_WRITE_TOKEN){const blob=await put('portfolio/'+name,bytes,{access:'public',contentType:type.mime,addRandomSuffix:false});url=blob.url;}
     else{await fs.mkdir(uploadDirectory(),{recursive:true});await fs.writeFile(path.join(uploadDirectory(),name),bytes,{flag:'wx'});url='/uploads/'+name;}
-    return NextResponse.json({url,name,size:file.size});
+    return NextResponse.json({url,name:mediaDisplayName(name),size:file.size});
   }catch{return NextResponse.json({error:'Upload failed. Try again.'},{status:503});}
 }
 export async function DELETE(req:NextRequest){
@@ -36,7 +35,7 @@ export async function DELETE(req:NextRequest){
     if(JSON.stringify((await readSnapshot()).content).includes(url))return NextResponse.json({error:'This file is in use. Remove its references and save before deleting it.'},{status:409});
     const item=(await mediaItems()).find(m=>m.url===url);if(!item)return NextResponse.json({error:'File not found in this portfolio library.'},{status:404});
     if(process.env.BLOB_READ_WRITE_TOKEN)await del(item.url);
-    else await fs.unlink(path.join(uploadDirectory(),item.name));
+    else await fs.unlink(path.join(uploadDirectory(),path.posix.basename(item.url)));
     return NextResponse.json({ok:true});
   }catch{return NextResponse.json({error:'Could not delete file.'},{status:503});}
 }

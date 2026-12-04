@@ -8,7 +8,16 @@ const {defaultContent}=load('lib/content-defaults.ts');
 const {contentSchema}=load('lib/content-validation.ts');
 const {refreshAcademicContent}=load('lib/academic-refresh.ts');
 const {publicationForResearch}=load('lib/research-publications.ts');
+const {mediaDisplayName,uploadFilename}=load('lib/media.ts');
 const clone=()=>structuredClone(defaultContent);
+
+test('uploaded media keeps a readable name while storage keys stay unique and legacy names still work',()=>{
+  const first=uploadFilename('C:\\Downloads\\Project Cover.PNG','png');
+  assert.match(first,/^project-cover--[a-f0-9-]{36}\.png$/);
+  assert.notEqual(first,uploadFilename('Project Cover.PNG','png'));
+  assert.equal(mediaDisplayName(first),'project-cover.png');
+  assert.equal(mediaDisplayName('123e4567-e89b-42d3-a456-426614174000.png'),'123e4567-e89b-42d3-a456-426614174000.png');
+});
 
 test('project identities remain attached to their own repositories after list edits',()=>{
   const expected={diganta:'diganta','cv-banao-app':'cv-banao','my-portfolio':'nahin-portfolio',todo_app:'start-to-do',abohawa:'abohawa',normalcalculator:'simple-calculator',converter:'unit-converter'};

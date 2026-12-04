@@ -1,17 +1,36 @@
 import 'server-only';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { list } from '@vercel/blob';
 export const uploadDirectory=() => path.join(process.cwd(),'public','uploads');
 export type MediaItem = { url:string; name:string; size:number };
+
+export function uploadFilename(original: string, extension: string) {
+  const stem = path.parse(path.win32.basename(original)).name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 72).replace(/^-|-$/g, '') || 'upload';
+  return `${stem}--${randomUUID()}.${extension}`;
+}
+
+export function mediaDisplayName(filename: string) {
+  return filename.replace(/--[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?=\.[a-z]+$)/i, '');
+}
+
 export async function mediaItems():Promise<MediaItem[]> {
   if (process.env.BLOB_READ_WRITE_TOKEN) {
-    let cursor:string|undefined; const items:MediaItem[]=[];
-    do { const page=await list({prefix:'portfolio/',cursor,limit:1000}); items.push(...page.blobs.map(b=>({url:b.url,name:b.pathname.split('/').pop()||b.pathname,size:b.size}))); cursor=page.hasMore?page.cursor:undefined; } while(cursor);
-    return items;
+    let cursor:string|undefined; const items:(MediaItem & { uploadedAt:number })[]=[];
+    do { const page=await list({prefix:'portfolio/',cursor,limit:1000}); items.push(...page.blobs.map(b=>({url:b.url,name:mediaDisplayName(path.posix.basename(b.pathname)),size:b.size,uploadedAt:b.uploadedAt.getTime()}))); cursor=page.hasMore?page.cursor:undefined; } while(cursor);
+    return items.sort((a,b)=>b.uploadedAt-a.uploadedAt).map(({ uploadedAt: _uploadedAt, ...item }) => item);
   }
   if (process.env.VERCEL) throw new Error('Connect Vercel Blob first.');
-  try { const names=await fs.readdir(uploadDirectory());return Promise.all(names.filter(n=>/^[a-z0-9.-]+$/i.test(n)).map(async name=>({name,url:'/uploads/'+name,size:(await fs.stat(path.join(uploadDirectory(),name))).size}))); }
+  try {
+    const files=await fs.readdir(uploadDirectory(), { withFileTypes:true });
+    const items=await Promise.all(files.filter(file=>file.isFile()&&/^[a-z0-9.-]+$/i.test(file.name)).map(async file=>{
+      const { size, mtimeMs }=await fs.stat(path.join(uploadDirectory(),file.name));
+      return { name:mediaDisplayName(file.name), url:'/uploads/'+file.name, size, mtimeMs };
+    }));
+    return items.sort((a,b)=>b.mtimeMs-a.mtimeMs).map(({ mtimeMs: _mtimeMs, ...item }) => item);
+  }
   catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')return [];throw e;}
 }
 export function fileType(bytes:Buffer) {
