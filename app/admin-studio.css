@@ -63,31 +63,31 @@
 
 /* Readability pass: modest type growth, stronger contrast, one inset field focus. */
 .admin-studio,.admin-login{font-weight:450}
-.admin-studio{font-size:16px}
+.admin-studio{font-size:16.5px}
 .admin-studio .admin-field :is(input,textarea,select),.admin-login .admin-login-form input{font-weight:450}
 .admin-studio .admin-field :is(input,textarea,select):not(:focus),.admin-login .admin-login-form input:not(:focus){border-color:var(--monograph-field-border)}
 .dark .admin-studio .admin-field :is(input,textarea,select):not(:focus),.dark .admin-login .admin-login-form input:not(:focus){border-color:var(--monograph-field-border)}
 .admin-login .admin-login-form input:-webkit-autofill{-webkit-text-fill-color:var(--a-ink);caret-color:var(--a-ink);-webkit-box-shadow:0 0 0 1000px var(--a-input) inset}
 .admin-login .admin-login-form input:-webkit-autofill:is(:focus,:focus-visible){outline:none;border-color:var(--a-accent);-webkit-box-shadow:0 0 0 1000px var(--a-input) inset}
-.admin-studio .studio-nav-group button{font-size:15px;font-weight:500;color:var(--monograph-rail-text)}
+.admin-studio .studio-nav-group button{font-size:15.5px;font-weight:500;color:var(--monograph-rail-text)}
 .admin-studio .studio-nav-group button[aria-current]{color:var(--monograph-rail);font-weight:700}
 .studio-nav-group>p{font-size:11px;color:var(--monograph-rail-muted);letter-spacing:1.1px}
-.studio-nav-search input{font-size:15px}.studio-nav-search input::placeholder{color:var(--monograph-rail-muted)}
+.studio-nav-search input{font-size:16px}.studio-nav-search input::placeholder{color:var(--monograph-rail-muted)}
 .studio-admin-owner strong{font-size:14px}.studio-admin-owner small{font-size:11px;color:var(--monograph-rail-muted)}
 .studio-admin-breadcrumb{font-size:14px}.studio-save-state{font-size:13px}
-.admin-studio .admin-primary,.admin-studio .admin-secondary{font-size:15px}
+.admin-studio .admin-primary,.admin-studio .admin-secondary{font-size:15.5px}
 .admin-studio .admin-page-heading p{font-size:14px}.admin-studio .admin-page-heading .studio-section-label{font-size:10px}
 .studio-revision{font-size:13px}.studio-stat-card>span:last-child{font-size:14px}
-.studio-card-heading h2{font-size:18px}.studio-card-heading>button{font-size:13px}
+.studio-card-heading h2{font-size:19px}.studio-card-heading>button{font-size:14px}
 .studio-profile-summary p{font-size:15px}.studio-profile-summary small{font-size:13px}
 .studio-published{font-size:10.5px}.studio-profile-bottom{font-size:12px}
-.studio-quick-action{font-size:14px}.studio-project-row strong{font-size:15px}
+.studio-quick-action{font-size:15px}.studio-project-row strong{font-size:16px}
 .studio-project-row div>span{font-size:13px}.studio-project-tags{font-size:13px}
-.admin-studio .admin-field>label,.admin-studio .admin-advanced>label{font-size:14px}
-.admin-studio .admin-field :is(input,textarea,select){font-size:16px}
-.admin-studio .admin-entry>summary{font-size:16px}.admin-studio .admin-entry-tools button{font-size:13px}
+.admin-studio .admin-field>label,.admin-studio .admin-advanced>label{font-size:15px}
+.admin-studio .admin-field :is(input,textarea,select){font-size:16.5px}
+.admin-studio .admin-entry>summary{font-size:17px}.admin-studio .admin-entry-tools button{font-size:13px}
 .admin-studio .admin-media-actions>span{font-size:12px}.admin-studio .admin-media-actions select{font-size:13px}
-.studio-media-search input,.studio-media-toolbar>select{font-size:15px}
+.studio-media-search input,.studio-media-toolbar>select{font-size:16px}
 .admin-studio .admin-library p{font-size:14px}.admin-studio .admin-library small{font-size:13px}
 .admin-studio .admin-library .admin-secondary{font-size:12px}
 .studio-empty-state p{font-size:14px}.studio-backup-heading p{font-size:13px}
@@ -106,10 +106,9 @@
  .admin-studio .admin-header-actions{gap:6px}
  .admin-studio .admin-header .admin-primary span{font-size:12px}
  .admin-studio .admin-page-heading p{font-size:13px}
- .admin-studio .admin-field :is(input,textarea,select){font-size:16px}
- .admin-studio .admin-entry>summary{font-size:15px}
+ .admin-studio .admin-entry>summary{font-size:16px}
  .studio-profile-summary p{font-size:15px}.studio-profile-summary small{font-size:13px}
- .studio-project-row strong{font-size:15px}.studio-project-row div>span{font-size:12px}
+ .studio-project-row strong{font-size:16px}.studio-project-row div>span{font-size:12px}
  .studio-admin-footnote{font-size:10px}
 }
 
