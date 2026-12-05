@@ -45,7 +45,7 @@ export default async function HomePage() {
           {heroBio && <p className="academic-bio">{heroBio}</p>}
           <div className="academic-actions">
             <Link href="/research" className="btn btn-solid"><BookOpen size={18} aria-hidden /> Explore research</Link>
-            <Link href="/cv" className="btn btn-ghost"><FileText size={17} aria-hidden /> View CV</Link>
+            <Link href="/cv" prefetch={false} className="btn btn-ghost"><FileText size={17} aria-hidden /> View CV</Link>
           </div>
         </div>
         {profile.image && <figure className="academic-portrait">

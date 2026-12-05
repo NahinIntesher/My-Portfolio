@@ -8,6 +8,13 @@ export function safeUrl(value: string) {
   try { const u = new URL(value); return ['https:', 'mailto:', 'tel:'].includes(u.protocol) && !u.username && !u.password; } catch { return false; }
 }
 function shape(value: unknown, key = ''): z.ZodType {
+  if (key === 'cvFile' || key === 'researchFile') {
+    const document = z.string().max(30000).refine(
+      v => !v || (safeUrl(v) && (v.startsWith('/') || /^https:\/\//i.test(v))),
+      'Use a local path or an HTTPS link to the PDF.',
+    );
+    return key === 'researchFile' ? document.default('/research.pdf') : document;
+  }
   if (typeof value === 'string') return z.string().max(30000).refine(v => !linkKeys.test(key) || safeUrl(v), 'Use a relative path or an https, mailto or tel URL.');
   if (Array.isArray(value)) {
     const sample = value[0] ?? { image: '', caption: '' };

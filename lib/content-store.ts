@@ -44,7 +44,11 @@ export async function saveSnapshot(content: PortfolioContent, revision: number) 
   pending = operation.catch(() => {});
   return operation;
 }
+export async function getContentSnapshot(): Promise<Snapshot> {
+  try { return await readSnapshot(); }
+  catch { console.error('Portfolio content storage unavailable; serving bundled content.'); return { revision: 0, content: defaultContent }; }
+}
+
 export async function getContent() {
-  try { return (await readSnapshot()).content; }
-  catch { console.error('Portfolio content storage unavailable; serving bundled content.'); return defaultContent; }
+  return (await getContentSnapshot()).content;
 }

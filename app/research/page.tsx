@@ -20,7 +20,7 @@ export default async function ResearchPage({ searchParams }: { searchParams: Pro
         <div className="research-page-top">
           <PageHead title="Research" />
           <div className="research-document-actions">
-            <Link href="/research/document" className="btn btn-solid">
+            <Link href="/research/document" prefetch={false} className="btn btn-solid">
               <FileText size={17} aria-hidden /> View research PDF
             </Link>
             <Link href="/publications" className="btn btn-ghost"><BookOpen size={17} aria-hidden /> Publications</Link>

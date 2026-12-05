@@ -63,19 +63,19 @@
 
 /* Readability pass: modest type growth, stronger contrast, one inset field focus. */
 .admin-studio,.admin-login{font-weight:450}
-.admin-studio{font-size:18px}
+.admin-studio{font-size:17.5px}
 .admin-studio .admin-field :is(input,textarea,select),.admin-login .admin-login-form input{font-weight:450}
 .admin-studio .admin-field :is(input,textarea,select):not(:focus),.admin-login .admin-login-form input:not(:focus){border-color:var(--monograph-field-border)}
 .dark .admin-studio .admin-field :is(input,textarea,select):not(:focus),.dark .admin-login .admin-login-form input:not(:focus){border-color:var(--monograph-field-border)}
 .admin-login .admin-login-form input:-webkit-autofill{-webkit-text-fill-color:var(--a-ink);caret-color:var(--a-ink);-webkit-box-shadow:0 0 0 1000px var(--a-input) inset}
 .admin-login .admin-login-form input:-webkit-autofill:is(:focus,:focus-visible){outline:none;border-color:var(--a-accent);-webkit-box-shadow:0 0 0 1000px var(--a-input) inset}
-.admin-studio .studio-nav-group button{font-size:17px;font-weight:500;color:var(--monograph-rail-text)}
+.admin-studio .studio-nav-group button{font-size:16.5px;font-weight:500;color:var(--monograph-rail-text)}
 .admin-studio .studio-nav-group button[aria-current]{color:var(--monograph-rail);font-weight:700}
 .studio-nav-group>p{font-size:12px;color:var(--monograph-rail-muted);letter-spacing:1.1px}
 .studio-nav-search input{font-size:17px}.studio-nav-search input::placeholder{color:var(--monograph-rail-muted)}
 .studio-admin-owner strong{font-size:15px}.studio-admin-owner small{font-size:12px;color:var(--monograph-rail-muted)}
 .studio-admin-breadcrumb{font-size:15px}.studio-save-state{font-size:14px}
-.admin-studio .admin-primary,.admin-studio .admin-secondary{font-size:17px}
+.admin-studio .admin-primary,.admin-studio .admin-secondary{font-size:16.5px}
 .admin-studio .admin-page-heading p{font-size:14px}.admin-studio .admin-page-heading .studio-section-label{font-size:10px}
 .studio-revision{font-size:14px}.studio-stat-card>span:last-child{font-size:15px}
 .studio-card-heading h2{font-size:21px}.studio-card-heading>button{font-size:15px}
@@ -83,8 +83,8 @@
 .studio-published{font-size:12px}.studio-profile-bottom{font-size:14px}
 .studio-quick-action{font-size:16px}.studio-project-row strong{font-size:18px}
 .studio-project-row div>span{font-size:14px}.studio-project-tags{font-size:14px}
-.admin-studio .admin-field>label,.admin-studio .admin-advanced>label{font-size:16px}
-.admin-studio .admin-field :is(input,textarea,select){font-size:18px}
+.admin-studio .admin-field>label,.admin-studio .admin-advanced>label{font-size:15px}
+.admin-studio .admin-field :is(input,textarea,select){font-size:17px}
 .admin-studio .admin-entry>summary{font-size:18px}.admin-studio .admin-entry-tools button{font-size:14px}
 .admin-studio .admin-media-actions>span{font-size:13px}.admin-studio .admin-media-actions select{font-size:15px}
 .studio-media-search input,.studio-media-toolbar>select{font-size:17px}
@@ -151,7 +151,7 @@
 .studio-admin-logo { font-size: 21px; height: 75px; letter-spacing: -.25px; }
 .studio-admin-owner > button { min-width: 36px; min-height: 40px; }
 .admin-studio .admin-page-heading { align-items: center; margin-bottom: 20px; }
-.admin-studio .admin-page-heading h1 { min-width:0; overflow-wrap:anywhere; font-size:clamp(28px, 3vw, 33px); }
+.admin-studio .admin-page-heading h1 { min-width:0; overflow-wrap:anywhere; font-size:clamp(26px, 2.8vw, 30px); }
 .admin-page-heading .studio-revision { margin: 0; flex: none; }
 .admin-page-state { display:flex; flex-wrap:wrap; justify-content:end; align-items:center; gap:5px; }
 .admin-mobile-draft { display:none; }
@@ -177,6 +177,14 @@
 }
 @media (max-width: 650px) {
   .admin-mobile-draft:not(:empty) { display:block; color:var(--a-accent); font-size:12px; font-weight:650; }
+  .admin-studio { font-size:17px; }
+  .studio-admin-drawer-content .studio-admin-logo { font-size:18px; }
+  .admin-studio .studio-admin-drawer-content .studio-nav-group button { font-size:15px; min-height:42px; }
+  .studio-admin-drawer-content .studio-nav-group > p { font-size:11px; }
+  .studio-admin-drawer-content .studio-nav-search input { font-size:16px; }
+  .studio-admin-drawer-content .studio-admin-owner strong { font-size:14px; }
+  .admin-studio .admin-page-heading h1 { font-size:24px; }
+  .admin-studio .admin-field :is(input,textarea,select) { font-size:16px; }
 }
 @media (max-width: 420px) {
   .admin-studio .admin-form-panel { padding: 12px; }
@@ -246,6 +254,10 @@ html:has(.studio-record-dialog[open]) { overflow:hidden; }
 .studio-confirm-dialog .studio-record-body p { margin:0; overflow-wrap:anywhere; }
 .studio-media-help { color:var(--a-muted); font-size:15px; margin:0 0 12px; }
 .studio-record-frame { display:grid; grid-template-rows:auto minmax(0, 1fr) auto; max-height:min(86dvh, 800px); }
+.studio-record-editor { bottom:var(--record-keyboard-inset, 0px); }
+.studio-record-editor .studio-record-frame {
+  max-height:min(86dvh, calc(var(--record-visible-height, 100dvh) - 16px), 800px);
+}
 .studio-record-header {
   display:flex; justify-content:space-between; align-items:start; gap:14px; min-width:0;
   padding:17px clamp(14px, 3vw, 26px); border-bottom:1px solid var(--a-line);
@@ -274,13 +286,38 @@ html:has(.studio-record-dialog[open]) { overflow:hidden; }
 @media (max-width:650px) {
   .admin-main > .admin-notice { top:70px; }
   .studio-field-grid { grid-template-columns:minmax(0, 1fr); }
-  .studio-record-dialog { inset:auto 0 0; width:100%; border-radius:14px 14px 0 0; }
-  .studio-confirm-dialog { inset:0; width:min(440px, calc(100% - 24px)); border-radius:12px; }
+  .studio-confirm-dialog { width:min(440px, calc(100% - 24px)); border-radius:12px; }
   .studio-record-frame { max-height:calc(100dvh - 24px); }
   .studio-record-header { padding-block:12px; }
   .studio-record-footer { padding-bottom:max(11px, env(safe-area-inset-bottom)); }
   .studio-record-footer button, .studio-collection-tools .admin-primary { font-size:14px; }
   .studio-record-order .admin-secondary { min-height:40px; }
+}
+@media (max-width:650px), (max-width:1000px) and (max-height:500px) {
+  .studio-record-editor {
+    inset:auto 0 var(--record-keyboard-inset, 0px);
+    width:min(100%, 760px);
+    border-radius:14px 14px 0 0;
+  }
+  .studio-record-editor .studio-record-frame { max-height:calc(var(--record-visible-height, 100dvh) - 8px); }
+  .studio-record-editor .studio-record-header { align-items:center; padding-block:8px; }
+  .studio-record-editor .studio-record-close { min-width:44px; min-height:44px; }
+  .studio-record-editor .studio-record-body { padding-block:10px 14px; }
+  .studio-record-editor .studio-field-groups {
+    flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; padding:3px 3px 7px; margin-bottom:12px;
+  }
+  .studio-record-editor .studio-field-groups button { flex:none; min-height:44px; padding-inline:9px; }
+  .studio-record-editor .admin-image-preview { max-height:min(160px, 24dvh); }
+  .studio-record-editor .studio-record-footer {
+    display:grid; grid-template-columns:auto auto minmax(0, 1fr); gap:6px;
+    padding:7px 10px max(7px, env(safe-area-inset-bottom));
+  }
+  .studio-record-editor .studio-record-save { display:contents; }
+  .studio-record-editor .studio-record-save .admin-primary { grid-column:-2 / -1; }
+  .studio-record-editor .studio-record-footer button { min-height:44px; min-width:0; padding:6px 9px; font-size:14px; white-space:normal; }
+  .studio-record-editor :is(.studio-record-confirm,.studio-record-error) { grid-column:1 / -1; }
+  .studio-record-editor .studio-record-error { max-height:64px; overflow:auto; margin:0; }
+  .studio-record-editor .admin-media-actions select { min-width:0; }
 }
 @media (max-width:380px) {
   .studio-collection-tools { flex-wrap:wrap; }

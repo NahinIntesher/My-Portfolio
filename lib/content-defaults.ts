@@ -5,7 +5,7 @@ import { researchSlugForPublication } from './research-publications';
 
 const bundledContent = {
   academicUpdate: undefined as string | undefined,
-  profile: { ...data.profile, image: '/cvimage.jpg', cvFile: '/cv.pdf' },
+  profile: { ...data.profile, image: '/cvimage.jpg', cvFile: '/cv.pdf', researchFile: '/research.pdf' },
   heroBio: data.heroBio,
   about: data.about,
   researchInterests: data.researchInterests,

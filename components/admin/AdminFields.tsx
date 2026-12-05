@@ -22,7 +22,7 @@ type FieldProps = SharedProps & {
 };
 
 const fieldLabels: Record<string, string> = {
-  about: "About", heroBio: "Introduction", cvFile: "CV document", github: "GitHub", githubLink: "GitHub repository",
+  about: "About", heroBio: "Introduction", cvFile: "CV document", researchFile: "Research PDF", github: "GitHub", githubLink: "GitHub repository",
   linkedin: "LinkedIn", phoneHref: "Phone link", pipelineImage: "Pipeline image", pipelineCaption: "Pipeline caption",
   limits: "Limitations", desc: "Description", short: "Summary", demo: "Live demo", bibtex: "BibTeX",
   projectDetails: "Projects", researchDetails: "Research", competitiveProgramming: "Programming profiles",
@@ -43,7 +43,7 @@ const requiredTitles: Record<string, string> = {
   projectDetails: "name", researchDetails: "title", publications: "title", education: "degree",
   teaching: "role", achievements: "title", skills: "category", competitiveProgramming: "platform", routes: "short",
 };
-const mediaField = /^(image|cover|pipelineImage|cvFile)$/;
+const mediaField = /^(image|cover|pipelineImage|cvFile|researchFile)$/;
 const textArea = /^(desc|description|abstract|bibtex|heroBio|detail|goal|short|findings|limits|text)$/;
 const studyFields = ["title", "short", "status", "desc"];
 const layout: Record<string, Record<string, string[]>> = {
@@ -53,7 +53,7 @@ const layout: Record<string, Record<string, string[]>> = {
   education: { Details: ["degree", "school", "place", "years", "result"], Notes: ["notes"] },
   teaching: { Details: ["role", "org", "period", "place", "desc"], Responsibilities: ["points"] },
   about: { Biography: ["paragraphs"], Goals: ["goal"] },
-  profile: { Profile: ["name", "role", "location"], Contact: ["email", "phone", "phoneHref", "github", "linkedin", "website"], Media: ["image", "cvFile"] },
+  profile: { Profile: ["name", "role", "location"], Contact: ["email", "phone", "phoneHref", "github", "linkedin", "website"], Media: ["image", "cvFile", "researchFile"] },
   achievements: { Details: ["title", "tag", "year", "detail"], Link: ["link"] },
 };
 const technicalFields: Record<string, string[]> = {
@@ -105,7 +105,7 @@ function TextField({ name, value, onChange, notify, library, path }: SharedProps
   }, [onChange]);
 
   const isMedia = mediaField.test(name);
-  const isPdf = name === "cvFile";
+  const isPdf = name === "cvFile" || name === "researchFile";
   const files = isMedia ? library.filter(item => item.name.toLowerCase().endsWith(".pdf") === isPdf) : [];
 
   async function upload(file: File) {
@@ -146,7 +146,9 @@ function TextField({ name, value, onChange, notify, library, path }: SharedProps
           <option value="">Choose from Media library</option>
           {files.map(file => <option key={file.url} value={file.url}>{file.name}</option>)}
         </select>}
-        {value && <button type="button" className="admin-secondary" onClick={() => onChange("")}><X size={15} aria-hidden /> Clear</button>}
+        {isPdf ? <button type="button" className="admin-secondary" onClick={() => onChange(name === "cvFile" ? "/cv.pdf" : "/research.pdf")}>
+          Use project PDF
+        </button> : value && <button type="button" className="admin-secondary" onClick={() => onChange("")}><X size={15} aria-hidden /> Clear</button>}
       </div>}
       {uploadMessage && <p className="studio-upload-message" role="status">{uploadMessage}</p>}
     </div>
@@ -213,7 +215,36 @@ function RecordDialog({ name, path, initial, template, adding, title, publicatio
     if (!modal) return;
     modal.showModal();
     heading.current?.focus({ preventScroll: true });
-    return () => { if (modal.open) modal.close(); };
+    const viewport = window.visualViewport;
+    const body = modal.querySelector<HTMLElement>(".studio-record-body");
+    let frame = 0;
+
+    // Some mobile browsers shrink only the visual viewport when the keyboard opens.
+    function fitViewport() {
+      if (!viewport || !modal) return;
+      modal.style.setProperty("--record-visible-height", viewport.height + "px");
+      const bottom = Math.max(0, document.documentElement.clientHeight - viewport.height - viewport.offsetTop);
+      modal.style.setProperty("--record-keyboard-inset", bottom + "px");
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const focused = document.activeElement;
+        if (!body || !(focused instanceof HTMLElement) || !body.contains(focused) || focused.closest("dialog") !== modal) return;
+        const bounds = body.getBoundingClientRect();
+        const field = focused.getBoundingClientRect();
+        if (field.bottom > bounds.bottom - 10) body.scrollTop += field.bottom - bounds.bottom + 10;
+        else if (field.top < bounds.top + 10) body.scrollTop -= bounds.top + 10 - field.top;
+      });
+    }
+
+    fitViewport();
+    viewport?.addEventListener("resize", fitViewport);
+    viewport?.addEventListener("scroll", fitViewport);
+    return () => {
+      viewport?.removeEventListener("resize", fitViewport);
+      viewport?.removeEventListener("scroll", fitViewport);
+      cancelAnimationFrame(frame);
+      if (modal.open) modal.close();
+    };
   }, []);
 
   function close(next: () => void = onClose) {
@@ -242,7 +273,7 @@ function RecordDialog({ name, path, initial, template, adding, title, publicatio
     else dialog.current?.close();
   }
 
-  return <dialog ref={dialog} className="studio-record-dialog" aria-labelledby={titleId} onCancel={event => {
+  return <dialog ref={dialog} className="studio-record-dialog studio-record-editor" aria-labelledby={titleId} onCancel={event => {
     event.preventDefault();
     close();
   }}>

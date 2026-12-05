@@ -60,6 +60,7 @@ export default function Header() {
               className="nav-cv"
               aria-label="View CV"
               href="/cv"
+              prefetch={false}
             >
               <FileText size={17} aria-hidden /><span>CV</span>
             </Link>

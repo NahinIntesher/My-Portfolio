@@ -9,7 +9,33 @@ const {contentSchema}=load('lib/content-validation.ts');
 const {refreshAcademicContent}=load('lib/academic-refresh.ts');
 const {publicationForResearch}=load('lib/research-publications.ts');
 const {mediaDisplayName,uploadFilename}=load('lib/media.ts');
+const {documentUrls}=load('lib/pdf-links.ts');
 const clone=()=>structuredClone(defaultContent);
+
+test('older snapshots retain the CV selection and get a default research PDF field',()=>{
+  const saved=clone();
+  delete saved.profile.researchFile;
+  saved.profile.cvFile='https://example.com/cv.pdf';
+  const validated=contentSchema.parse(saved);
+  assert.equal(validated.profile.cvFile,'https://example.com/cv.pdf');
+  assert.equal(validated.profile.researchFile,'/research.pdf');
+  validated.profile.researchFile='mailto:example@example.com';
+  assert.equal(contentSchema.safeParse(validated).success,false);
+});
+
+test('publish revisions invalidate document links and signed external URLs stay intact',async()=>{
+  const blob='https://portfolio.public.blob.vercel-storage.com/portfolio/research.pdf';
+  const first=await documentUrls(blob,'research',5);
+  const next=await documentUrls(blob,'research',6);
+  assert.notEqual(first.preview,next.preview);
+  assert.equal(new URL(next.preview).searchParams.get('download'),null);
+  assert.equal(new URL(next.download).searchParams.get('download'),'1');
+  const fallback=await documentUrls('','cv',6);
+  assert.match(fallback.preview,/^\/cv\.pdf\?v=6/);
+  assert.match(fallback.download,/&download=1/);
+  const signed='https://example.com/file.pdf?signature=keep';
+  assert.deepEqual(await documentUrls(signed,'cv',6),{preview:signed,download:signed});
+});
 
 test('uploaded media keeps a readable name while storage keys stay unique and legacy names still work',()=>{
   const first=uploadFilename('C:\\Downloads\\Project Cover.PNG','png');

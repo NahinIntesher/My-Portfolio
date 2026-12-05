@@ -18,12 +18,20 @@ const nextConfig = {
       source: "/cv.pdf",
       headers: [
         { key: "Content-Type", value: "application/pdf" },
+        { key: "Cache-Control", value: "no-cache, max-age=0, must-revalidate" },
         { key: "Content-Disposition", value: 'inline; filename="Nahin_Intesher_CV.pdf"' },
+      ],
+    }, {
+      source: "/cv.pdf",
+      has: [{ type: "query", key: "download", value: "1" }],
+      headers: [
+        { key: "Content-Disposition", value: 'attachment; filename="Nahin_Intesher_CV.pdf"' },
       ],
     }, {
       source: "/research.pdf",
       headers: [
         { key: "Content-Type", value: "application/pdf" },
+        { key: "Cache-Control", value: "no-cache, max-age=0, must-revalidate" },
         { key: "Content-Disposition", value: 'inline; filename="Nahin_Intesher_Research.pdf"' },
       ],
     }, {

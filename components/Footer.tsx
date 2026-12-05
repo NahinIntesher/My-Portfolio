@@ -16,7 +16,7 @@ export default async function Footer() {
           <div className="academic-footer-profiles">
             <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={14} aria-hidden /></a>
             <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <ArrowUpRight size={14} aria-hidden /></a>
-            <Link href="/cv">View CV <ArrowUpRight size={14} aria-hidden /></Link>
+            <Link href="/cv" prefetch={false}>View CV <ArrowUpRight size={14} aria-hidden /></Link>
           </div>
         </div>
         <div className="academic-footer-end">

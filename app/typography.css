@@ -1,8 +1,8 @@
 /* Compact responsive Baloo Da 2 copy; navigation keeps its approved sizing. */
 :root {
-  --copy-size:clamp(1rem,.97rem + .08vw,1.0625rem);
-  --prose-size:clamp(1.03125rem,1rem + .1vw,1.09375rem);
-  --control-size:clamp(.9375rem,.92rem + .05vw,.96875rem);
+  --copy-size:clamp(.90625rem,.89rem + .06vw,.96875rem);
+  --prose-size:clamp(.9375rem,.91rem + .08vw,1rem);
+  --control-size:clamp(.875rem,.86rem + .05vw,.921875rem);
   --label-size:clamp(.875rem,.85rem + .06vw,.90625rem);
 }
 body { font-size:var(--copy-size);line-height:1.7; }
@@ -27,6 +27,14 @@ body { font-size:var(--copy-size);line-height:1.7; }
 .admin-field input,.admin-field textarea,.admin-field select,.admin-login-form input { font-size:1rem; }
 .admin-help,.admin-empty,.admin-login-card>p { font-size:1rem; }
 @media(max-width:1199px) { .nav-grid a { font-size:1.125rem;line-height:1.5; } }
+@media(max-width:650px) {
+  :root {
+    --copy-size:.90625rem;
+    --prose-size:.9375rem;
+    --control-size:.875rem;
+  }
+  .nav-grid a { font-size:1rem; }
+}
 @media(max-width:520px) {
   .hero-actions { gap:10px; }
   .hero-actions .btn { padding-inline:16px; }
